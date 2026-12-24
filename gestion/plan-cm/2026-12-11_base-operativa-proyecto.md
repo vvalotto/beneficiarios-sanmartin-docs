@@ -1,10 +1,11 @@
 # Base Operativa del Proyecto — Reingeniería de Beneficiarios
 
-> Estado documental: borrador v0.2 para revisión (Víctor)
+> Estado documental: borrador v0.3 para revisión (Víctor)
 > Fuente de verdad para: cómo trabaja el equipo, desde el relevamiento hasta la construcción con IA
 > Anexo: [`2026-12-11_anexo-referencias-cognion-ataraxiadive.md`](2026-12-11_anexo-referencias-cognion-ataraxiadive.md) (comparación de los proyectos de referencia)
 > Relacionado: [`01-funcional/2026-12-11_analisis-borrador-hu-pablo.md`](../../01-funcional/2026-12-11_analisis-borrador-hu-pablo.md)
-> Última actualización: 2026-12-11
+> Propuesta del piloto: [`2026-12-24_propuesta-piloto-constructivo.md`](2026-12-24_propuesta-piloto-constructivo.md)
+> Última actualización: 2026-12-24 (v0.3: workflow por contexto acotado, Event Storming por contexto y piloto constructivo)
 
 ---
 
@@ -22,7 +23,7 @@ La propuesta no parte de cero. Es una forma de trabajo **ya aplicada de punta a 
 1. un **perfil Java** para `/implement-us`;
 2. **controles equivalentes en Java** (por ejemplo ArchUnit para reglas de capas, JaCoCo para cobertura, PMD/SpotBugs, OWASP Dependency-Check).
 
-Conviene decirlo así en la presentación: lo probado es el método y la mecánica; la adaptación a Java y a un equipo de seis es trabajo del Incremento 0.
+Conviene decirlo así en la presentación: lo probado es el método y la mecánica; la adaptación a Java y a un equipo de seis es trabajo del Incremento 0, que se hace como **piloto constructivo** (§5.3).
 
 ---
 
@@ -34,13 +35,13 @@ Las cuatro fases acordadas el 03/12 se mantienen. **DDD y Event Storming no agre
 |---|---|---|---|---|---|---|
 | 1a | Funcional | Dominio | **Relevamiento AS-IS**: qué hace hoy el sistema | Inventario liviano por ítem (§4) | Documento de Pablo, normalizado | **BL-F0** |
 | 1b | Funcional | Dominio | Descubrimiento del dominio con los expertos (Laura, Mariela) | Skill **descubrimiento-dominio** | `descubrimiento-dominio.md`: actores, hechos de negocio, reglas, glosario, puntos calientes | — |
-| 1c | Funcional | Dominio | **Event Storming big picture** del proceso completo | Taller con el equipo funcional | Línea de eventos del dominio + puntos calientes | — |
+| 1c | Funcional | Dominio | **Event Storming por contexto acotado**. No se hace Event Storming big picture: cada contexto tiene el suyo, dentro del workflow por contexto (§5.1) | Taller por contexto con las expertas y el equipo | Eventos, comandos, actores, políticas, reglas y puntos calientes del contexto | — |
 | 1d | Funcional | Dominio → Especificación | **Especificación TO-BE**: qué debe hacer el sistema nuevo | Skill **elicitacion-rf** + plantilla US-IEDD | Requerimientos e historias con criterios de aceptación verificables | **BL-F1** |
 | 2 | Atributos de calidad | Dominio | Escenarios medibles de calidad (picos de carga, disponibilidad, seguridad, auditoría) | Skill **atributos-calidad** (escenarios de seis partes del SEI, ISO/IEC 25010) | `atributos-calidad.md` | **BL-Q1** |
-| 3a | Arquitectura | Arquitectura / Modelo | **DDD estratégico**: subdominios (núcleo, soporte, genérico) y bounded contexts, mapa de contextos | Event Storming por proceso | Mapa de contextos | — |
+| 3a | Arquitectura | Arquitectura / Modelo | **DDD estratégico**: subdominios (núcleo, soporte, genérico) y bounded contexts. La clasificación define la estrategia constructiva y la división del equipo | Hipótesis desde BL-F0, revisada al cerrar cada contexto | Mapa de contextos | — |
 | 3b | Arquitectura | Arquitectura | Arquitectura de referencia: estilo, módulos, stack, **capas anticorrupción** para los servicios expuestos y las integraciones (sistema municipal, Autenticar, ARCA/ANSES) | Skill **arquitectura-referencia** + ADRs | `arquitectura-referencia.md` + `adr/` | **BL-A1** |
 | 3c | Arquitectura | Modelo | Plan de incrementos ordenado por riesgo y dependencia | — | `plan-incrementos.md` | (dentro de BL-A1) |
-| 4 | Construcción | Modelo → Implementación | Por cada bounded context: **DDD táctico** (agregados, eventos, invariantes) → las invariantes pasan a ser las **pre y postcondiciones** de cada historia → `/implement-us` | Event Storming de diseño + `/implement-us` + controles de calidad | Código, tests, reporte por historia | **BL-001…** por incremento |
+| 4 | Construcción | Modelo → Implementación | Por cada bounded context, el **workflow por contexto** (§5.1): **DDD táctico** (agregados, eventos, invariantes), maquetas, specs y plan de incrementos. Dentro de cada incremento, el **workflow por historia** (§5.2): las invariantes pasan a ser las **pre y postcondiciones** de cada historia → `/implement-us` | Event Storming del contexto + `/implement-us` + controles de calidad | Modelo, maquetas, código, tests, reporte por historia | **BL-001…** por incremento |
 
 **Por qué este orden importa:**
 - Una especificación normalizada (pre/post/invariantes) **necesita el modelo de dominio aprobado**. Si se especifica antes, se termina normalizando el sistema actual con sus problemas. Ejemplo concreto: en el borrador de Pablo, la HU-20 consagra unos 1.361 roles; eso es un síntoma a rediseñar, no un requisito a especificar.
@@ -58,7 +59,9 @@ Las cuatro fases acordadas el 03/12 se mantienen. **DDD y Event Storming no agre
 | BL-F1 Especificación TO-BE | Requerimientos e historias verificables, glosario, reglas | Laura/Mariela (dominio) + Marcelo (alcance) | Sí, para empezar la arquitectura |
 | BL-Q1 Atributos de calidad | Escenarios priorizados y medibles | Marcelo + Sebastián/Mati | Sí, para empezar la arquitectura |
 | BL-A1 Arquitectura | Bounded contexts, estilo, stack, ADRs, plan de incrementos | Marcelo (técnico) + Víctor (método) | Sí, para empezar a construir |
-| Modelado por BC | Modelo de dominio del BC (y prototipo UX si tiene pantallas) | Responsable funcional del BC | Sí, para especificar sus historias |
+| Modelo de dominio del contexto | Agregados, entidades, objetos de valor, eventos, invariantes y contratos | El equipo | Sí, para las maquetas |
+| Maquetas del contexto | Pantallas para operar el dominio, desde el punto de vista del usuario | Laura/Mariela | Sí, para las specs |
+| Specs y plan de incrementos del contexto | Una spec por historia y la división en incrementos | El equipo | Sí, para construir el contexto |
 | Historia (PR) | Código + tests + controles en verde | Un revisor distinto del autor | Sí, para integrar a `develop` |
 | Incremento | UAT de dos capas sin hallazgos bloqueantes | Funcional + técnico | Sí, para pasar a `main` y etiquetar |
 | Producción | Pentest y escaneo de dependencias | Lo que defina la Muni | Sí |
@@ -89,7 +92,37 @@ Para que rinda el tiempo: **primero cubrir todos los ítems con estos seis campo
 
 ---
 
-## 5. Construcción: el ciclo por historia
+## 5. Construcción: dos workflows
+
+La construcción tiene dos niveles. El **workflow por contexto acotado** lleva un contexto desde sus historias hasta tenerlo construido. Dentro de cada incremento corre el **workflow por historia**, una vez por cada historia.
+
+```mermaid
+flowchart TD
+  H[1. Historias del contexto] --> ES[2. Event Storming del contexto]
+  ES --> M[3. Modelo de dominio<br/>checkpoint: equipo]
+  M --> Q[4. Maquetas<br/>checkpoint: Laura y Mariela]
+  Q --> S[5. Specs y plan de incrementos<br/>checkpoint: equipo]
+  S --> I[6. Incrementos]
+  I --> C[7. Cierre del contexto]
+  I -. cada historia .-> WH
+  subgraph WH[Workflow por historia]
+    a[Spec] --> b["/implement-us"] --> c[Controles CI] --> d[PR revisado] --> e[Merge a develop]
+  end
+```
+
+### 5.1 Workflow por contexto acotado
+
+1. **Historias del contexto.** Se identifican las historias de BL-F0 (o de BL-F1, cuando exista) que caen en el contexto, con sus reglas.
+2. **Event Storming del contexto.** Taller enfocado en esas historias, con las expertas y el equipo. Salen eventos, comandos, actores, políticas, reglas y puntos calientes.
+3. **Modelo de dominio.** Lo propone la IA a partir del Event Storming: agregados, entidades, objetos de valor, eventos de dominio, invariantes y contratos con otros contextos o sistemas. **Checkpoint: lo aprueba el equipo.**
+4. **Maquetas.** Pantallas desde el punto de vista del usuario, para operar ese dominio. **Checkpoint: las aprueban Laura y Mariela.**
+5. **Specs y plan de incrementos.** Una spec por historia con pre y postcondiciones tomadas del modelo, y el plan que divide el contexto en incrementos. **Checkpoint: lo aprueba el equipo.**
+6. **Incrementos.** Cada incremento es una rebanada vertical, de la pantalla a la persistencia. Corre el workflow por historia (§5.2) y cierra con una mini retrospectiva. El primero es el más chico posible.
+7. **Cierre del contexto.** Retrospectiva del contexto y revisión del mapa de contextos con lo aprendido. Como no hay Event Storming big picture, este paso es el que mantiene la vista del dominio entero.
+
+Si un paso descubre que falta algo de uno anterior, se vuelve a ese paso y se aprueba otra vez (regla de retorno, §3).
+
+### 5.2 Workflow por historia
 
 ```
 main      ← solo versiones etiquetadas al cerrar un incremento (vX.Y.Z)
@@ -104,6 +137,12 @@ develop   ← integración; un PR por historia
 3. Controles automáticos en commit, push y CI. Lo que es bloqueante, bloquea.
 4. PR a `develop` con revisión de otra persona → merge → el Issue se cierra y la matriz de trazabilidad avanza.
 5. Al cierre del incremento: UAT de dos capas (automatizada + contra la API real), baseline `BL-NNN` con inventario, métricas, decisiones y retrospectiva, tag SemVer y CHANGELOG.
+
+### 5.3 Piloto constructivo (Incremento 0)
+
+Antes de construir en serio, el equipo recorre los dos workflows en un contexto acotado y de bajo riesgo, con datos ficticios. El objetivo es probar el método, el perfil Java de `/implement-us` y los controles, no entregar producto. Propuesta: contexto **Destinatarios** (HU-01, HU-30), en cuatro incrementos. Detalle en [`2026-12-24_propuesta-piloto-constructivo.md`](2026-12-24_propuesta-piloto-constructivo.md).
+
+Después del piloto se evalúa un Event Storming de los flujos más críticos de toda la aplicación.
 
 ---
 
@@ -142,7 +181,7 @@ Lo que **no** se trae de las referencias: el aprobador único, el seguimiento de
 | 3 | Repositorio andamio mínimo: estructura, plantillas (historia, ADR, baseline), BL-F0 cargada y un PR de ejemplo | Víctor | El equipo ve que el andamio ya existe |
 | 4 | Presentación al equipo completo: se presenta como experiencia probada que ahorra trabajo; roles, nombres y convenciones los decide el equipo | Marcelo + Víctor | Acuerdo del Plan de CM |
 
-El andamio de código (proyecto Java, CI, perfil de `/implement-us`) se arma **después de BL-A1**, cuando el stack esté decidido. Armarlo antes es apostar a decisiones que todavía no se tomaron.
+El andamio de código (proyecto Java, CI, perfil de `/implement-us`) se arma **después de BL-A1**, cuando el stack esté decidido. Armarlo antes es apostar a decisiones que todavía no se tomaron. **Excepción:** el piloto constructivo (§5.3) arma un andamio mínimo para probar el método. No fija el stack definitivo, que se decide en BL-A1.
 
 ---
 
