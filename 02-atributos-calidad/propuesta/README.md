@@ -3,7 +3,7 @@
 > Estado documental: borrador · **Propuesta para la sesión de calidad. No es `atributos-calidad.md` ni BL-Q1**
 > Fase: 2 de la Base Operativa (skill atributos-calidad, preparación)
 > Basado en: [BL-F0 v0.1](../../01-funcional/bl-f0/README.md) (relevamiento de Pablo del 18/12/2026) · [resumen de la reunión del 03/12/2026](../../00-contexto/2026-12-03_resumen-reunion-inicial.md) · [Base Operativa](../../gestion/plan-cm/2026-12-11_base-operativa-proyecto.md)
-> Reemplaza a: [propuesta del 22/12/2026](../2026-12-22_propuesta-atributos-calidad.md) (superseded)
+> Reemplaza a: [propuesta del 22/12/2026](../historico/2026-12-22_propuesta-atributos-calidad.md) (superseded)
 > Participantes previstos: PO: Marcelo Moreno (propuesto), con aporte de Laura Schaller y Mariela Schafer · Arquitecto: **a definir** (IA-01)
 > Última actualización: 2026-12-24
 
