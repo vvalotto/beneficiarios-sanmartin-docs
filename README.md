@@ -3,6 +3,8 @@
 Repositorio de documentación del proyecto de reingeniería del sistema de Beneficiarios del Municipio de San Martín (equipo UNSAM).
 Acá se guardan los activos que el equipo va generando, en Markdown, versionados desde el primer día.
 
+**Para empezar:** la [propuesta de trabajo](gestion/2026-12-24_propuesta-de-trabajo.md) resume el enfoque y enlaza los documentos de cada etapa.
+
 ## Estructura
 
 | Carpeta | Fase | Qué guarda |
