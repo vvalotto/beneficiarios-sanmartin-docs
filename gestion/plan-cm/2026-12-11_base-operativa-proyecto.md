@@ -23,7 +23,7 @@ La propuesta no parte de cero. Es una forma de trabajo **ya aplicada de punta a 
 1. un **perfil Java** para `/implement-us`;
 2. **controles equivalentes en Java** (por ejemplo ArchUnit para reglas de capas, JaCoCo para cobertura, PMD/SpotBugs, OWASP Dependency-Check).
 
-Conviene decirlo así en la presentación: lo probado es el método y la mecánica; la adaptación a Java y a un equipo de seis es trabajo del Incremento 0, que se hace como **piloto constructivo** (§5.3).
+Conviene decirlo así en la presentación: lo probado es el método y la mecánica; la adaptación a Java y a un equipo de seis es trabajo del Incremento 0, que se hace como **piloto constructivo** (§5.4).
 
 ---
 
@@ -41,7 +41,7 @@ Las cuatro fases acordadas el 03/12 se mantienen. **DDD y Event Storming no agre
 | 3a | Arquitectura | Arquitectura / Modelo | **DDD estratégico**: subdominios (núcleo, soporte, genérico) y bounded contexts. La clasificación define la estrategia constructiva y la división del equipo | Hipótesis desde BL-F0, revisada al cerrar cada contexto | Mapa de contextos | — |
 | 3b | Arquitectura | Arquitectura | Arquitectura de referencia: estilo, módulos, stack, **capas anticorrupción** para los servicios expuestos y las integraciones (sistema municipal, Autenticar, ARCA/ANSES) | Skill **arquitectura-referencia** + ADRs | `arquitectura-referencia.md` + `adr/` | **BL-A1** |
 | 3c | Arquitectura | Modelo | Plan de incrementos ordenado por riesgo y dependencia | — | `plan-incrementos.md` | (dentro de BL-A1) |
-| 4 | Construcción | Modelo → Implementación | Por cada bounded context, el **workflow por contexto** (§5.1): **DDD táctico** (agregados, eventos, invariantes), maquetas, specs y plan de iteraciones. Dentro de cada iteración, el **workflow por historia** (§5.2): las invariantes pasan a ser las **pre y postcondiciones** de cada historia → `/implement-us` | Event Storming del contexto + `/implement-us` + controles de calidad | Modelo, maquetas, código, tests, reporte por historia | **BL-001…** por incremento |
+| 4 | Construcción | Modelo → Implementación | Por cada bounded context, el **workflow por contexto** (§5.1): **DDD táctico** (agregados, eventos, invariantes), maquetas, specs y plan de iteraciones. Dentro, el **workflow por iteración** (§5.2) y, por cada historia, el **workflow por historia** (§5.3): las invariantes pasan a ser las **pre y postcondiciones** de cada historia → `/implement-us` | Event Storming del contexto + `/implement-us` + controles de calidad | Modelo, maquetas, código, tests, reporte por historia | **BL-001…** por incremento |
 
 **Por qué este orden importa:**
 - Una especificación normalizada (pre/post/invariantes) **necesita el modelo de dominio aprobado**. Si se especifica antes, se termina normalizando el sistema actual con sus problemas. Ejemplo concreto: en el borrador de Pablo, la HU-20 consagra unos 1.361 roles; eso es un síntoma a rediseñar, no un requisito a especificar.
@@ -93,11 +93,11 @@ Para que rinda el tiempo: **primero cubrir todos los ítems con estos seis campo
 
 ---
 
-## 5. Construcción: dos workflows
+## 5. Construcción: tres ciclos
 
-La construcción tiene dos niveles. El **workflow por contexto acotado** lleva un contexto desde sus historias hasta tenerlo construido. Dentro de cada iteración corre el **workflow por historia**, una vez por cada historia de usuario.
+La construcción tiene tres ciclos, uno dentro del otro. El **workflow por contexto acotado** (el incremento) lleva un contexto desde sus historias hasta tenerlo construido. Dentro corre el **workflow por iteración**, una vez por cada grupo de historias. Y dentro de cada iteración, el **workflow por historia**, una vez por cada historia de usuario.
 
-El trabajo se organiza en tres niveles:
+Cada ciclo corresponde a un nivel de trabajo:
 
 | Nivel | Qué es | Cómo cierra | En GitHub |
 |---|---|---|---|
@@ -117,13 +117,17 @@ flowchart TD
   Q --> S[5. Historias, specs y plan de iteraciones<br/>checkpoint: equipo]
   S --> I[6. Iteraciones]
   I --> C[7. Cierre del incremento]
-  I -. cada historia .-> WH
+  I -. cada iteración .-> WI
+  subgraph WI[Workflow por iteración]
+    t[Tomar sus historias] --> imp[Implementar cada historia] --> pp[Probar de punta a punta] --> mr[Mini retrospectiva]
+  end
+  imp -. cada historia .-> WH
   subgraph WH[Workflow por historia]
     a[Spec] --> b["/implement-us"] --> c[Controles CI] --> d[PR revisado] --> e[Merge a develop]
   end
 ```
 
-### 5.1 Workflow por contexto acotado
+### 5.1 Workflow por contexto acotado (incremento)
 
 Los pasos 1 a 4 forman la Iteración 0 y abarcan todas las historias del contexto.
 
@@ -132,12 +136,19 @@ Los pasos 1 a 4 forman la Iteración 0 y abarcan todas las historias del context
 3. **Modelo de dominio.** Lo propone la IA a partir del Event Storming: agregados, entidades, objetos de valor, eventos de dominio, invariantes y contratos con otros contextos o sistemas. **Checkpoint: lo aprueba el equipo.**
 4. **Maquetas.** Pantallas desde el punto de vista del usuario, para operar ese dominio. **Checkpoint: las aprueban Laura y Mariela.**
 5. **Historias, specs y plan de iteraciones.** Las fichas se dividen en historias de usuario, cada una con su spec (pre y postcondiciones tomadas del modelo) y asignada a una iteración. **Checkpoint: lo aprueba el equipo.**
-6. **Iteraciones.** Cada iteración agrupa varias historias, de la pantalla a la persistencia. Corre el workflow por historia (§5.2) y cierra con su resultado verificado y una mini retrospectiva. La primera es la más chica posible.
+6. **Iteraciones.** Cada iteración agrupa varias historias, de la pantalla a la persistencia. Corre el workflow por iteración (§5.2). La primera es la más chica posible.
 7. **Cierre del incremento.** UAT del contexto, línea base, versión etiquetada, retrospectiva y revisión del mapa de contextos con lo aprendido. Como no hay Event Storming big picture, este paso es el que mantiene la vista del dominio entero.
 
 Si un paso descubre que falta algo de uno anterior, se vuelve a ese paso y se aprueba otra vez (regla de retorno, §3).
 
-### 5.2 Workflow por historia
+### 5.2 Workflow por iteración
+
+1. **Tomar sus historias.** Las que el plan asignó a la iteración, ya especificadas y aprobadas.
+2. **Implementar cada historia.** Una vuelta del workflow por historia por cada una.
+3. **Probar de punta a punta.** Se verifica el resultado definido para la iteración, con todas sus historias integradas en `develop`.
+4. **Mini retrospectiva.** Los ajustes del método se aplican en la iteración siguiente. Con la última iteración se pasa al cierre del incremento.
+
+### 5.3 Workflow por historia
 
 ```
 main      ← solo versiones etiquetadas al cerrar un incremento (vX.Y.Z)
@@ -153,9 +164,9 @@ develop   ← integración; un PR por historia
 4. PR a `develop` con revisión de otra persona → merge → el Issue se cierra y la matriz de trazabilidad avanza.
 5. Al cierre del incremento: UAT de dos capas (automatizada + contra la API real), baseline `BL-NNN` con inventario, métricas, decisiones y retrospectiva, tag SemVer y CHANGELOG.
 
-### 5.3 Piloto constructivo (Incremento 0)
+### 5.4 Piloto constructivo (Incremento 0)
 
-Antes de construir en serio, el equipo recorre los dos workflows en un contexto acotado y de bajo riesgo, con datos ficticios. El resultado es ese contexto completo, funcionando y validado por el equipo en un ambiente de prueba. Al construirlo se prueban el método, el perfil Java de `/implement-us` y los controles. Propuesta: contexto **Destinatarios** con su funcionalidad completa (HU-01, HU-22.1 y HU-30), en un solo incremento: una iteración de modelado y tres de construcción. Detalle en [`2026-12-24_propuesta-piloto-constructivo.md`](2026-12-24_propuesta-piloto-constructivo.md).
+Antes de construir en serio, el equipo recorre los tres ciclos en un contexto acotado y de bajo riesgo, con datos ficticios. El resultado es ese contexto completo, funcionando y validado por el equipo en un ambiente de prueba. Al construirlo se prueban el método, el perfil Java de `/implement-us` y los controles. Propuesta: contexto **Destinatarios** con su funcionalidad completa (HU-01, HU-22.1 y HU-30), en un solo incremento: una iteración de modelado y tres de construcción. Detalle en [`2026-12-24_propuesta-piloto-constructivo.md`](2026-12-24_propuesta-piloto-constructivo.md).
 
 Después del piloto se evalúa un Event Storming de los flujos más críticos de toda la aplicación.
 
@@ -196,7 +207,7 @@ Lo que **no** se trae de las referencias: el aprobador único, el seguimiento de
 | 3 | Repositorio andamio mínimo: estructura, plantillas (historia, ADR, baseline), BL-F0 cargada y un PR de ejemplo | Víctor | El equipo ve que el andamio ya existe |
 | 4 | Presentación al equipo completo: se presenta como experiencia probada que ahorra trabajo; roles, nombres y convenciones los decide el equipo | Marcelo + Víctor | Acuerdo del Plan de CM |
 
-El andamio de código (proyecto Java, CI, perfil de `/implement-us`) se arma **después de BL-A1**, cuando el stack esté decidido. Armarlo antes es apostar a decisiones que todavía no se tomaron. **Excepción:** el piloto constructivo (§5.3) arma un andamio mínimo para probar el método. No fija el stack definitivo, que se decide en BL-A1.
+El andamio de código (proyecto Java, CI, perfil de `/implement-us`) se arma **después de BL-A1**, cuando el stack esté decidido. Armarlo antes es apostar a decisiones que todavía no se tomaron. **Excepción:** el piloto constructivo (§5.4) arma un andamio mínimo para probar el método. No fija el stack definitivo, que se decide en BL-A1.
 
 ---
 

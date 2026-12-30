@@ -28,7 +28,7 @@ Todos los documentos están en el repositorio del proyecto, en la rama `main`. E
 
 | Documento | Qué encontrás | Estado |
 | --- | --- | --- |
-| [Base Operativa del Proyecto (v0.3)](../gestion/plan-cm/2026-12-11_base-operativa-proyecto.md) | Fases y líneas base, quién aprueba cada etapa, el workflow por contexto y por historia, y la política de uso de IA | Borrador para acordar |
+| [Base Operativa del Proyecto (v0.3)](../gestion/plan-cm/2026-12-11_base-operativa-proyecto.md) | Fases y líneas base, quién aprueba cada etapa, los ciclos por contexto, iteración e historia, y la política de uso de IA | Borrador para acordar |
 | [Anexo: proyectos de referencia](../gestion/plan-cm/2026-12-11_anexo-referencias-cognion-ataraxiadive.md) | De dónde sale el método: dos proyectos donde ya se aplicó | Referencia |
 | [Resumen de la reunión inicial (03/12)](../00-contexto/2026-12-03_resumen-reunion-inicial.md) | Punto de partida: equipo, sistema actual, problemas y fases acordadas | Cerrado |
 

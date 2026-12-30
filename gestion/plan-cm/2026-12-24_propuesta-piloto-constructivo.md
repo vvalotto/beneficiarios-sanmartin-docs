@@ -41,9 +41,9 @@ Estas son las decisiones que proponemos tomar como punto de partida. Están abie
    - Los de **núcleo** se construyen con más cuidado y con quienes más conocen el dominio.
    - Los **de soporte** se resuelven de forma más simple.
    - Los **genéricos** se compran o se integran.
-5. **Dos workflows, uno dentro del otro.** El workflow por contexto lleva un contexto desde sus historias hasta tenerlo construido. Un contexto se construye como un incremento, dividido en iteraciones; dentro de cada iteración corre el workflow por historia, que ya está en la Base Operativa.
+5. **Tres ciclos, uno dentro del otro.** El primero es el incremento: un contexto acotado, desde sus historias hasta tenerlo construido. El segundo es la iteración, que construye un grupo de esas historias. El tercero es la historia de usuario, con `/implement-us`.
 6. **Event Storming por contexto, no del dominio entero.** Cada contexto tiene su propio Event Storming. El mapa de contextos es una hipótesis que se revisa al cerrar cada contexto. Después del piloto evaluamos un Event Storming de los flujos más críticos de toda la aplicación.
-7. **Primero un piloto constructivo.** Antes de construir en serio, el equipo recorre los dos workflows en un contexto, para ajustar el método con evidencia propia. El piloto cumple la función del Incremento 0 previsto en la Base Operativa.
+7. **Primero un piloto constructivo.** Antes de construir en serio, el equipo recorre los tres ciclos en un contexto, para ajustar el método con evidencia propia. El piloto cumple la función del Incremento 0 previsto en la Base Operativa.
 
 ## Hipótesis de contextos acotados
 
@@ -93,9 +93,9 @@ Proponemos hacer el piloto en **Destinatarios**. Es el candidato que mejor cumpl
 
 Descartamos a propósito Inscripción, por los picos de demanda; Beneficios, por el motor de reglas; y Asistencia, por la operación sin conexión. Son los contextos con más riesgo técnico.
 
-## Cómo se trabaja: dos workflows
+## Cómo se trabaja: tres ciclos
 
-El piloto recorre dos workflows, uno dentro del otro. El **workflow por contexto** ordena todo lo previo al código y termina con el contexto construido. Dentro de cada iteración corre el **workflow por historia**, una vez por cada historia de usuario.
+El piloto recorre tres ciclos, uno dentro del otro. El **workflow por contexto** (el incremento) ordena todo lo previo al código y termina con el contexto construido. Dentro corre el **workflow por iteración**, una vez por cada grupo de historias. Y dentro de cada iteración, el **workflow por historia**, una vez por cada historia de usuario.
 
 El trabajo se organiza en tres niveles, los mismos que en Cognion: el **incremento** (el contexto completo, con su línea base y su versión), las **iteraciones** (cada una con un resultado verificable de punta a punta) y las **historias de usuario** (`US-incremento.iteración.número`). La definición está en la Base Operativa, §5.
 
@@ -107,13 +107,17 @@ flowchart TD
   Q --> S[5. Historias, specs y plan de iteraciones<br/>checkpoint: aprueba el equipo]
   S --> I[6. Iteraciones<br/>varias historias y mini retro]
   I --> C[7. Cierre del incremento<br/>UAT, versión, retro y revisión del mapa]
-  I -. cada historia .-> WH
+  I -. cada iteración .-> WI
+  subgraph WI[Workflow por iteración]
+    t[Tomar sus historias] --> imp[Implementar cada historia] --> pp[Probar de punta a punta] --> mr[Mini retrospectiva]
+  end
+  imp -. cada historia .-> WH
   subgraph WH[Workflow por historia]
     a[Spec con pre y postcondiciones] --> b["/implement-us con 3 aprobaciones"] --> c[Controles en commit, push y CI] --> d[PR con revisión de otra persona] --> e[Merge a develop]
   end
 ```
 
-### Workflow por contexto acotado
+### Workflow por contexto acotado (incremento)
 
 Los pasos 1 a 4 forman la **Iteración 0, de modelado**: abarcan todas las historias del contexto y se aprueban antes de especificar.
 
@@ -122,12 +126,19 @@ Los pasos 1 a 4 forman la **Iteración 0, de modelado**: abarcan todas las histo
 3. **Modelo de dominio.** Lo propone la IA a partir del Event Storming: agregados, entidades, objetos de valor, eventos de dominio, invariantes (las RN) y contratos con otros sistemas. *Checkpoint: lo aprueba el equipo.*
 4. **Maquetas.** Las pantallas desde el punto de vista del usuario, para operar ese dominio. *Checkpoint: las aprueban Laura y Mariela.*
 5. **Historias, specs y plan de iteraciones.** Cada ficha de Pablo (HU) se divide en historias de usuario construibles (US), sin dejar reglas afuera. Cada US lleva su spec, con pre y postcondiciones tomadas del modelo, y se asigna a una iteración. *Checkpoint: lo aprueba el equipo.*
-6. **Iteraciones.** Cada iteración agrupa varias historias que juntas dan un resultado verificable, de la pantalla a la persistencia. Corre el workflow por historia y cierra con una mini retrospectiva.
+6. **Iteraciones.** Cada iteración agrupa varias historias que juntas dan un resultado verificable, de la pantalla a la persistencia. Corre el workflow por iteración.
 7. **Cierre del incremento.** Prueba de aceptación del contexto completo, línea base y versión etiquetada, retrospectiva y revisión del mapa de contextos con lo aprendido.
+
+### Workflow por iteración
+
+1. **Tomar sus historias.** Las que el plan asignó a la iteración, ya especificadas y aprobadas.
+2. **Implementar cada historia.** Una vuelta del workflow por historia por cada una.
+3. **Probar de punta a punta.** Se verifica el resultado definido para la iteración, con todas sus historias integradas en `develop`.
+4. **Mini retrospectiva.** Los ajustes del método se aplican en la iteración siguiente. Con la última iteración se pasa al cierre del incremento.
 
 ### Workflow por historia
 
-Es el que ya define la Base Operativa (§5.2): spec de la historia → rama → `/implement-us`, con las tres aprobaciones humanas (escenarios BDD, plan y documentación) → controles automáticos en commit, push y CI → PR con revisión de otra persona → merge a `develop`.
+Es el que ya define la Base Operativa (§5.3): spec de la historia → rama → `/implement-us`, con las tres aprobaciones humanas (escenarios BDD, plan y documentación) → controles automáticos en commit, push y CI → PR con revisión de otra persona → merge a `develop`.
 
 ## Diseño del experimento
 
