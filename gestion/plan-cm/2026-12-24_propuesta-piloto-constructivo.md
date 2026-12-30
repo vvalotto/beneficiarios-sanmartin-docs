@@ -41,7 +41,7 @@ Estas son las decisiones que proponemos tomar como punto de partida. Están abie
    - Los de **núcleo** se construyen con más cuidado y con quienes más conocen el dominio.
    - Los **de soporte** se resuelven de forma más simple.
    - Los **genéricos** se compran o se integran.
-5. **Dos workflows, uno dentro del otro.** El workflow por contexto lleva un contexto desde sus historias hasta tenerlo construido. Adentro de cada incremento corre el workflow por historia, que ya está en la Base Operativa.
+5. **Dos workflows, uno dentro del otro.** El workflow por contexto lleva un contexto desde sus historias hasta tenerlo construido. Un contexto se construye como un incremento, dividido en iteraciones; dentro de cada iteración corre el workflow por historia, que ya está en la Base Operativa.
 6. **Event Storming por contexto, no del dominio entero.** Cada contexto tiene su propio Event Storming. El mapa de contextos es una hipótesis que se revisa al cerrar cada contexto. Después del piloto evaluamos un Event Storming de los flujos más críticos de toda la aplicación.
 7. **Primero un piloto constructivo.** Antes de construir en serio, el equipo recorre los dos workflows en un contexto, para ajustar el método con evidencia propia. El piloto cumple la función del Incremento 0 previsto en la Base Operativa.
 
@@ -95,16 +95,18 @@ Descartamos a propósito Inscripción, por los picos de demanda; Beneficios, por
 
 ## Cómo se trabaja: dos workflows
 
-El piloto recorre dos workflows, uno dentro del otro. El **workflow por contexto** ordena todo lo previo al código y termina con el contexto construido. Dentro de cada incremento corre el **workflow por historia**, una vez por cada historia.
+El piloto recorre dos workflows, uno dentro del otro. El **workflow por contexto** ordena todo lo previo al código y termina con el contexto construido. Dentro de cada iteración corre el **workflow por historia**, una vez por cada historia de usuario.
+
+El trabajo se organiza en tres niveles, los mismos que en Cognion: el **incremento** (el contexto completo, con su línea base y su versión), las **iteraciones** (cada una con un resultado verificable de punta a punta) y las **historias de usuario** (`US-incremento.iteración.número`). La definición está en la Base Operativa, §5.
 
 ```mermaid
 flowchart TD
   H[1. Historias del contexto<br/>HU-01, HU-22.1, HU-30 y sus reglas] --> ES[2. Event Storming del contexto]
   ES --> M[3. Modelo de dominio<br/>checkpoint: aprueba el equipo]
   M --> Q[4. Maquetas<br/>checkpoint: aprueban Laura y Mariela]
-  Q --> S[5. Specs y plan de incrementos<br/>checkpoint: aprueba el equipo]
-  S --> I[6. Incrementos<br/>rebanadas verticales y mini retro]
-  I --> C[7. Cierre del contexto<br/>retro y revisión del mapa]
+  Q --> S[5. Historias, specs y plan de iteraciones<br/>checkpoint: aprueba el equipo]
+  S --> I[6. Iteraciones<br/>varias historias y mini retro]
+  I --> C[7. Cierre del incremento<br/>UAT, versión, retro y revisión del mapa]
   I -. cada historia .-> WH
   subgraph WH[Workflow por historia]
     a[Spec con pre y postcondiciones] --> b["/implement-us con 3 aprobaciones"] --> c[Controles en commit, push y CI] --> d[PR con revisión de otra persona] --> e[Merge a develop]
@@ -113,13 +115,15 @@ flowchart TD
 
 ### Workflow por contexto acotado
 
+Los pasos 1 a 4 forman la **Iteración 0, de modelado**: abarcan todas las historias del contexto y se aprueban antes de especificar.
+
 1. **Historias del contexto.** Se revisan todas las historias de BL-F0 que caen en el contexto, con sus reglas. En el piloto: HU-01, HU-22.1 y HU-30.
 2. **Event Storming del contexto.** Un solo taller para todas esas historias. Salen eventos, comandos, actores, políticas, reglas y dudas.
 3. **Modelo de dominio.** Lo propone la IA a partir del Event Storming: agregados, entidades, objetos de valor, eventos de dominio, invariantes (las RN) y contratos con otros sistemas. *Checkpoint: lo aprueba el equipo.*
 4. **Maquetas.** Las pantallas desde el punto de vista del usuario, para operar ese dominio. *Checkpoint: las aprueban Laura y Mariela.*
-5. **Specs y plan de incrementos.** Una spec por historia, con pre y postcondiciones tomadas del modelo, y el plan que divide el contexto en incrementos. *Checkpoint: lo aprueba el equipo.*
-6. **Incrementos.** Cada incremento es una rebanada vertical, de la pantalla a la persistencia, que corre el workflow por historia y cierra con una mini retrospectiva.
-7. **Cierre del contexto.** Retrospectiva del contexto y revisión del mapa de contextos con lo aprendido.
+5. **Historias, specs y plan de iteraciones.** Cada ficha de Pablo (HU) se divide en historias de usuario construibles (US), sin dejar reglas afuera. Cada US lleva su spec, con pre y postcondiciones tomadas del modelo, y se asigna a una iteración. *Checkpoint: lo aprueba el equipo.*
+6. **Iteraciones.** Cada iteración agrupa varias historias que juntas dan un resultado verificable, de la pantalla a la persistencia. Corre el workflow por historia y cierra con una mini retrospectiva.
+7. **Cierre del incremento.** Prueba de aceptación del contexto completo, línea base y versión etiquetada, retrospectiva y revisión del mapa de contextos con lo aprendido.
 
 ### Workflow por historia
 
@@ -135,25 +139,29 @@ El piloto construye la funcionalidad completa del contexto Destinatarios (HU-01,
 - **Apoyo mínimo de otros contextos:** inicio de sesión con los tres roles base (HU-18, HU-20 y HU-31), listas precargadas, como tipos de documento y nacionalidades (HU-21), y registro de auditoría (HU-25). Se construye solo lo necesario para que Destinatarios funcione; el resto de esas historias queda para su contexto.
 - **Excluido:** lo que no es funcionalidad del contexto. La integración real con el padrón se reemplaza por un padrón simulado; lo que depende de otros contextos, como el filtro por beneficio (RN001), se resuelve con datos simulados. Tampoco incluye migración de datos ni puesta en producción.
 
-### Incrementos propuestos
+### Un incremento, con sus iteraciones e historias
 
-El plan definitivo sale del paso 5 del workflow por contexto. Esta es la propuesta inicial: el primer incremento es el más chico posible, para calibrar el método antes de cargarlo.
+El piloto es **un solo incremento**, el Incremento 0: el contexto Destinatarios completo. Se divide en una iteración de modelado y tres de construcción. Es la propuesta inicial; el plan definitivo sale del paso 5 del workflow por contexto.
 
-| Incremento | Qué construye | Para qué sirve |
-| --- | --- | --- |
-| 1 | Alta de persona con las reglas de duplicados (RN009 a RN012), sin padrón | Esqueleto que recorre todo el pipeline, de la pantalla a la persistencia |
-| 2 | Consulta al padrón con carga manual de contingencia (RN006), detrás de un adaptador | Probar una integración con test de contrato contra un padrón simulado |
-| 3 | Alta de establecimiento, adjuntos y las reglas restantes (RN005, RN007, RN013) | Extender el modelo sin romper lo construido |
-| 4 | Búsqueda de destinatarios, con filtros combinables y ordenamiento (HU-30, RN001 a RN003) | Sumar una consulta sobre el modelo construido |
-| 5 | Edición, baja lógica con confirmación y su reversión (HU-30, RN004) | Probar el ciclo de vida del destinatario y los permisos por rol |
-| 6 | Importación masiva por CSV (HU-22.1, RN048 y RN049) | Cerrar el contexto reutilizando las reglas del alta en un proceso masivo |
+| Iteración | Historias de usuario | Origen y reglas | Resultado verificable al cerrar |
+| --- | --- | --- | --- |
+| **0. Modelado** | US-0.0.1 Event Storming y modelo de dominio<br>US-0.0.2 Maquetas del contexto | HU-01, HU-30 y HU-22.1 completas | Modelo aprobado por el equipo y maquetas aprobadas por Laura y Mariela |
+| **1. Alta de personas** | US-0.1.1 Base técnica y apoyo mínimo<br>US-0.1.2 Registrar una persona<br>US-0.1.3 Completar los datos desde el padrón | HU-18, HU-20, HU-21, HU-25 y HU-31 (solo lo mínimo)<br>HU-01: RN007 a RN012<br>HU-01: RN006 | Un asistente registra una persona, responda o no el padrón simulado, y el sistema rechaza los duplicados |
+| **2. Establecimientos y búsqueda** | US-0.2.1 Registrar un establecimiento<br>US-0.2.2 Adjuntar documentación<br>US-0.2.3 Buscar, filtrar y ver destinatarios | HU-01: RN005 y RN013<br>HU-01<br>HU-30: RN001 a RN003 | Se registran las dos clases de destinatario, con sus adjuntos, y se encuentran combinando filtros |
+| **3. Gestión e importación** | US-0.3.1 Editar un destinatario<br>US-0.3.2 Dar de baja y deshacer la baja<br>US-0.3.3 Importar destinatarios por CSV | HU-30<br>HU-30: RN004<br>HU-22.1: RN048 y RN049 | Se corrige, se da de baja, se recupera y se importa un archivo completo. El contexto queda completo |
 
-Cada incremento cierra con una mini retrospectiva, así el piloto entrega seis mediciones y no una sola al final.
+RN008, todo o nada al guardar, y RN005, la clase no cambia, se vuelven a verificar en cada historia que guarda o edita.
+
+Cada nivel tiene su propio cierre:
+
+- **Historia:** PR revisado por otra persona e integrado a `develop`.
+- **Iteración:** resultado verificable de punta a punta y mini retrospectiva. El piloto entrega así mediciones por historia y tres instancias para ajustar el método antes del final.
+- **Incremento:** prueba de aceptación del contexto completo, línea base `BL-001`, paso a `main` y versión etiquetada.
 
 ### Condiciones
 
 - **Equipo:** quienes van a construir el sistema, con Pablo en el rol funcional y Laura y Mariela validando las reglas. La asignación concreta la define el equipo.
-- **Duración:** a definir con el equipo. Sugerimos una caja de tiempo fija, estimada para el contexto completo, y revisarla con lo que se mida en el incremento 1.
+- **Duración:** a definir con el equipo. Sugerimos una caja de tiempo fija, estimada para el contexto completo, y revisarla con lo que se mida en la Iteración 1.
 - **Ambiente:** repositorio de código, CI con los controles del perfil Java (ArchUnit, JaCoCo, PMD o SpotBugs, OWASP Dependency-Check) y un ambiente de prueba. Hay que definirlos antes de arrancar.
 - **Datos:** solo ficticios. Ningún dato real entra en los prompts de la IA (Base Operativa §7).
 
@@ -213,7 +221,7 @@ flowchart LR
   subgraph P[Piloto constructivo]
     P3[3. Inicio<br/>alcance y medidas] --> P4[4. Event Storming<br/>de Destinatarios]
     P4 -- modelo de dominio --> P5[5. Maquetas<br/>Laura y Mariela]
-    P5 -- specs e incrementos --> P6[6. Retrospectiva<br/>informe del piloto]
+    P5 -- specs e iteraciones --> P6[6. Retrospectiva<br/>informe del piloto]
   end
   D1 -- insumo --> P4
 ```
@@ -227,7 +235,7 @@ flowchart LR
 | 5. Revisión de maquetas | Validar que las pantallas permiten operar el dominio como se trabaja en la práctica | Laura y Mariela, con Pablo | Modelo de dominio aprobado y maquetas | Maquetas aprobadas (checkpoint) |
 | 6. Retrospectiva del piloto | Revisar lo aprendido y decidir los ajustes | Todo el equipo | Datos de “Qué medimos” y las mini retrospectivas | Informe del piloto y Base Operativa ajustada |
 
-Los checkpoints del modelo de dominio y del plan de incrementos se aprueban por revisión en el repositorio, sin reunión, salvo que el equipo prefiera hacerlo en un encuentro.
+Los checkpoints del modelo de dominio y del plan de iteraciones se aprueban por revisión en el repositorio, sin reunión, salvo que el equipo prefiera hacerlo en un encuentro.
 
 La entrevista de dominio está prevista para la primera semana de enero. Las demás fechas se acuerdan con el equipo.
 

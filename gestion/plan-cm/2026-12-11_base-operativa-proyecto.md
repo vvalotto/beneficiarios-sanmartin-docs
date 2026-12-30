@@ -5,7 +5,7 @@
 > Anexo: [`2026-12-11_anexo-referencias-cognion-ataraxiadive.md`](2026-12-11_anexo-referencias-cognion-ataraxiadive.md) (comparación de los proyectos de referencia)
 > Relacionado: [`01-funcional/2026-12-11_analisis-borrador-hu-pablo.md`](../../01-funcional/2026-12-11_analisis-borrador-hu-pablo.md)
 > Propuesta del piloto: [`2026-12-24_propuesta-piloto-constructivo.md`](2026-12-24_propuesta-piloto-constructivo.md)
-> Última actualización: 2026-12-24 (v0.3: workflow por contexto acotado, Event Storming por contexto y piloto constructivo)
+> Última actualización: 2026-12-30 (v0.3: workflow por contexto acotado, Event Storming por contexto, piloto constructivo y niveles incremento, iteración e historia)
 
 ---
 
@@ -41,7 +41,7 @@ Las cuatro fases acordadas el 03/12 se mantienen. **DDD y Event Storming no agre
 | 3a | Arquitectura | Arquitectura / Modelo | **DDD estratégico**: subdominios (núcleo, soporte, genérico) y bounded contexts. La clasificación define la estrategia constructiva y la división del equipo | Hipótesis desde BL-F0, revisada al cerrar cada contexto | Mapa de contextos | — |
 | 3b | Arquitectura | Arquitectura | Arquitectura de referencia: estilo, módulos, stack, **capas anticorrupción** para los servicios expuestos y las integraciones (sistema municipal, Autenticar, ARCA/ANSES) | Skill **arquitectura-referencia** + ADRs | `arquitectura-referencia.md` + `adr/` | **BL-A1** |
 | 3c | Arquitectura | Modelo | Plan de incrementos ordenado por riesgo y dependencia | — | `plan-incrementos.md` | (dentro de BL-A1) |
-| 4 | Construcción | Modelo → Implementación | Por cada bounded context, el **workflow por contexto** (§5.1): **DDD táctico** (agregados, eventos, invariantes), maquetas, specs y plan de incrementos. Dentro de cada incremento, el **workflow por historia** (§5.2): las invariantes pasan a ser las **pre y postcondiciones** de cada historia → `/implement-us` | Event Storming del contexto + `/implement-us` + controles de calidad | Modelo, maquetas, código, tests, reporte por historia | **BL-001…** por incremento |
+| 4 | Construcción | Modelo → Implementación | Por cada bounded context, el **workflow por contexto** (§5.1): **DDD táctico** (agregados, eventos, invariantes), maquetas, specs y plan de iteraciones. Dentro de cada iteración, el **workflow por historia** (§5.2): las invariantes pasan a ser las **pre y postcondiciones** de cada historia → `/implement-us` | Event Storming del contexto + `/implement-us` + controles de calidad | Modelo, maquetas, código, tests, reporte por historia | **BL-001…** por incremento |
 
 **Por qué este orden importa:**
 - Una especificación normalizada (pre/post/invariantes) **necesita el modelo de dominio aprobado**. Si se especifica antes, se termina normalizando el sistema actual con sus problemas. Ejemplo concreto: en el borrador de Pablo, la HU-20 consagra unos 1.361 roles; eso es un síntoma a rediseñar, no un requisito a especificar.
@@ -61,8 +61,9 @@ Las cuatro fases acordadas el 03/12 se mantienen. **DDD y Event Storming no agre
 | BL-A1 Arquitectura | Bounded contexts, estilo, stack, ADRs, plan de incrementos | Marcelo (técnico) + Víctor (método) | Sí, para empezar a construir |
 | Modelo de dominio del contexto | Agregados, entidades, objetos de valor, eventos, invariantes y contratos | El equipo | Sí, para las maquetas |
 | Maquetas del contexto | Pantallas para operar el dominio, desde el punto de vista del usuario | Laura/Mariela | Sí, para las specs |
-| Specs y plan de incrementos del contexto | Una spec por historia y la división en incrementos | El equipo | Sí, para construir el contexto |
+| Specs y plan de iteraciones del contexto | Una spec por historia de usuario y su asignación a iteraciones | El equipo | Sí, para construir el contexto |
 | Historia (PR) | Código + tests + controles en verde | Un revisor distinto del autor | Sí, para integrar a `develop` |
+| Iteración | Resultado verificable de punta a punta y mini retrospectiva | El equipo | Sí, para empezar la iteración siguiente |
 | Incremento | UAT de dos capas sin hallazgos bloqueantes | Funcional + técnico | Sí, para pasar a `main` y etiquetar |
 | Producción | Pentest y escaneo de dependencias | Lo que defina la Muni | Sí |
 
@@ -94,16 +95,28 @@ Para que rinda el tiempo: **primero cubrir todos los ítems con estos seis campo
 
 ## 5. Construcción: dos workflows
 
-La construcción tiene dos niveles. El **workflow por contexto acotado** lleva un contexto desde sus historias hasta tenerlo construido. Dentro de cada incremento corre el **workflow por historia**, una vez por cada historia.
+La construcción tiene dos niveles. El **workflow por contexto acotado** lleva un contexto desde sus historias hasta tenerlo construido. Dentro de cada iteración corre el **workflow por historia**, una vez por cada historia de usuario.
+
+El trabajo se organiza en tres niveles:
+
+| Nivel | Qué es | Cómo cierra | En GitHub |
+|---|---|---|---|
+| **Incremento** | Un contexto acotado completo, o una parte entregable si el contexto es grande | UAT, línea base `BL-NNN`, paso a `main` y tag SemVer | Milestone |
+| **Iteración** | Un grupo de historias que juntas dan un resultado verificable de punta a punta | Resultado verificado y mini retrospectiva | Label en los Issues |
+| **Historia de usuario** (`US-incremento.iteración.número`) | La unidad que se especifica y se construye con `/implement-us` | PR revisado e integrado a `develop` | Issue + spec + rama |
+
+- La **Iteración 0** de un incremento es de **modelado**: Event Storming, modelo de dominio y maquetas. Se hace cuando el incremento abre un contexto nuevo o lo extiende de forma significativa, y se aprueba antes de especificar.
+- Las fichas del relevamiento (HU-xx) no son unidades de construcción: cada una se divide en una o más historias de usuario (US), que en conjunto cubren todas sus reglas.
+- Son los tres niveles de Cognion. AtaraxiaDive también usó tres, con otros nombres: subproyecto, incremento e historia.
 
 ```mermaid
 flowchart TD
   H[1. Historias del contexto] --> ES[2. Event Storming del contexto]
   ES --> M[3. Modelo de dominio<br/>checkpoint: equipo]
   M --> Q[4. Maquetas<br/>checkpoint: Laura y Mariela]
-  Q --> S[5. Specs y plan de incrementos<br/>checkpoint: equipo]
-  S --> I[6. Incrementos]
-  I --> C[7. Cierre del contexto]
+  Q --> S[5. Historias, specs y plan de iteraciones<br/>checkpoint: equipo]
+  S --> I[6. Iteraciones]
+  I --> C[7. Cierre del incremento]
   I -. cada historia .-> WH
   subgraph WH[Workflow por historia]
     a[Spec] --> b["/implement-us"] --> c[Controles CI] --> d[PR revisado] --> e[Merge a develop]
@@ -112,13 +125,15 @@ flowchart TD
 
 ### 5.1 Workflow por contexto acotado
 
+Los pasos 1 a 4 forman la Iteración 0 y abarcan todas las historias del contexto.
+
 1. **Historias del contexto.** Se identifican las historias de BL-F0 (o de BL-F1, cuando exista) que caen en el contexto, con sus reglas.
 2. **Event Storming del contexto.** Taller enfocado en esas historias, con las expertas y el equipo. Salen eventos, comandos, actores, políticas, reglas y puntos calientes.
 3. **Modelo de dominio.** Lo propone la IA a partir del Event Storming: agregados, entidades, objetos de valor, eventos de dominio, invariantes y contratos con otros contextos o sistemas. **Checkpoint: lo aprueba el equipo.**
 4. **Maquetas.** Pantallas desde el punto de vista del usuario, para operar ese dominio. **Checkpoint: las aprueban Laura y Mariela.**
-5. **Specs y plan de incrementos.** Una spec por historia con pre y postcondiciones tomadas del modelo, y el plan que divide el contexto en incrementos. **Checkpoint: lo aprueba el equipo.**
-6. **Incrementos.** Cada incremento es una rebanada vertical, de la pantalla a la persistencia. Corre el workflow por historia (§5.2) y cierra con una mini retrospectiva. El primero es el más chico posible.
-7. **Cierre del contexto.** Retrospectiva del contexto y revisión del mapa de contextos con lo aprendido. Como no hay Event Storming big picture, este paso es el que mantiene la vista del dominio entero.
+5. **Historias, specs y plan de iteraciones.** Las fichas se dividen en historias de usuario, cada una con su spec (pre y postcondiciones tomadas del modelo) y asignada a una iteración. **Checkpoint: lo aprueba el equipo.**
+6. **Iteraciones.** Cada iteración agrupa varias historias, de la pantalla a la persistencia. Corre el workflow por historia (§5.2) y cierra con su resultado verificado y una mini retrospectiva. La primera es la más chica posible.
+7. **Cierre del incremento.** UAT del contexto, línea base, versión etiquetada, retrospectiva y revisión del mapa de contextos con lo aprendido. Como no hay Event Storming big picture, este paso es el que mantiene la vista del dominio entero.
 
 Si un paso descubre que falta algo de uno anterior, se vuelve a ese paso y se aprueba otra vez (regla de retorno, §3).
 
@@ -140,7 +155,7 @@ develop   ← integración; un PR por historia
 
 ### 5.3 Piloto constructivo (Incremento 0)
 
-Antes de construir en serio, el equipo recorre los dos workflows en un contexto acotado y de bajo riesgo, con datos ficticios. El resultado es ese contexto completo, funcionando y validado por el equipo en un ambiente de prueba. Al construirlo se prueban el método, el perfil Java de `/implement-us` y los controles. Propuesta: contexto **Destinatarios** con su funcionalidad completa (HU-01, HU-22.1 y HU-30), en seis incrementos. Detalle en [`2026-12-24_propuesta-piloto-constructivo.md`](2026-12-24_propuesta-piloto-constructivo.md).
+Antes de construir en serio, el equipo recorre los dos workflows en un contexto acotado y de bajo riesgo, con datos ficticios. El resultado es ese contexto completo, funcionando y validado por el equipo en un ambiente de prueba. Al construirlo se prueban el método, el perfil Java de `/implement-us` y los controles. Propuesta: contexto **Destinatarios** con su funcionalidad completa (HU-01, HU-22.1 y HU-30), en un solo incremento: una iteración de modelado y tres de construcción. Detalle en [`2026-12-24_propuesta-piloto-constructivo.md`](2026-12-24_propuesta-piloto-constructivo.md).
 
 Después del piloto se evalúa un Event Storming de los flujos más críticos de toda la aplicación.
 

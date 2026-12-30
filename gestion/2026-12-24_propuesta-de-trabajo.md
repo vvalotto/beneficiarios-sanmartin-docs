@@ -61,7 +61,7 @@ Cómo tiene que comportarse el sistema: picos de uso, seguridad, disponibilidad,
 
 | Documento | Qué encontrás | Estado |
 | --- | --- | --- |
-| [Propuesta del piloto constructivo](../gestion/plan-cm/2026-12-24_propuesta-piloto-constructivo.md) | Los contextos acotados como forma de dividir el sistema y el equipo, el piloto en Destinatarios con su funcionalidad completa en seis incrementos, qué esperamos aprender y los encuentros propuestos | Propuesta para discutir |
+| [Propuesta del piloto constructivo](../gestion/plan-cm/2026-12-24_propuesta-piloto-constructivo.md) | Los contextos acotados como forma de dividir el sistema y el equipo, el piloto en Destinatarios con su funcionalidad completa (un incremento, con una iteración de modelado y tres de construcción), qué esperamos aprender y los encuentros propuestos | Propuesta para discutir |
 
 ## Qué necesitamos decidir juntos
 
