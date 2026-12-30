@@ -9,7 +9,7 @@
 
 Proponemos hacer un **piloto constructivo**: construir de punta a punta un único contexto acotado, con toda su funcionalidad. El objetivo es probar cómo trabaja el equipo con el método antes de encarar la construcción real.
 
-No es un MVP. El piloto no busca entregar valor al usuario ni llegar a producción. Lo que se pone a prueba es el proceso:
+El resultado es una parte de la aplicación funcionando y validada por el equipo, en un ambiente de prueba. No es un MVP ni llega a producción. Al construirla se pone a prueba el proceso:
 
 - **El método IEDD**: fases, baselines y gates con aprobación humana.
 - **La ejecución asistida por IA** con `/implement-us`: de la historia a la especificación, el plan, el código y las pruebas, con checkpoints humanos.
@@ -132,6 +132,7 @@ El piloto construye la funcionalidad completa del contexto Destinatarios (HU-01,
 ### Alcance
 
 - **Incluido:** las tres historias del contexto, con sus 15 reglas. Alta de persona y de establecimiento, con adjuntos y consulta al padrón (HU-01, RN005 a RN013); búsqueda, edición, baja lógica y su reversión (HU-30, RN001 a RN004); importación masiva por CSV (HU-22.1, RN048 y RN049).
+- **Apoyo mínimo de otros contextos:** inicio de sesión con los tres roles base (HU-18, HU-20 y HU-31), listas precargadas, como tipos de documento y nacionalidades (HU-21), y registro de auditoría (HU-25). Se construye solo lo necesario para que Destinatarios funcione; el resto de esas historias queda para su contexto.
 - **Excluido:** lo que no es funcionalidad del contexto. La integración real con el padrón se reemplaza por un padrón simulado; lo que depende de otros contextos, como el filtro por beneficio (RN001), se resuelve con datos simulados. Tampoco incluye migración de datos ni puesta en producción.
 
 ### Incrementos propuestos
@@ -170,8 +171,9 @@ Cada incremento cierra con una mini retrospectiva, así el piloto entrega seis m
 
 ### Criterio de éxito
 
-El piloto sale bien si se **aprende** lo suficiente para ajustar el método, aunque el código no se use después. En concreto:
+El piloto sale bien si el contexto queda funcionando y validado por el equipo, y si se **aprende** lo suficiente para ajustar el método. En concreto:
 
+- El contexto completo funciona en el ambiente de prueba y pasa la prueba de aceptación del equipo.
 - Las historias del alcance llegan a merge con CI en verde y con las 15 reglas del contexto verificadas por tests.
 - Laura y Mariela confirman que el comportamiento coincide con lo que conocen del dominio.
 - El equipo identifica los cambios concretos que necesita la Base Operativa antes de la construcción real.
