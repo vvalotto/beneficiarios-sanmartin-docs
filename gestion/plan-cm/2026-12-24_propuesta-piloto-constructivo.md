@@ -3,7 +3,7 @@
 > Estado documental: borrador · Para presentar al equipo
 > Relacionado: [Base Operativa v0.3](2026-12-11_base-operativa-proyecto.md) (§5) · [BL-F0](../../01-funcional/bl-f0/README.md) · [Propuesta de atributos de calidad](../../02-atributos-calidad/propuesta/README.md)
 > Versión editable: [Claude Docs](https://claude.ai/artifact/AdYv1zdh9VibvSkAQZczqe)
-> Autor: Víctor Valotto · Última actualización: 2026-12-24
+> Autor: Víctor Valotto · Última actualización: 2026-12-30
 
 ## Objetivo de la propuesta
 
@@ -99,7 +99,7 @@ El piloto recorre dos workflows, uno dentro del otro. El **workflow por contexto
 
 ```mermaid
 flowchart TD
-  H[1. Historias del contexto<br/>HU-01, HU-30 y sus reglas] --> ES[2. Event Storming del contexto]
+  H[1. Historias del contexto<br/>HU-01, HU-22.1, HU-30 y sus reglas] --> ES[2. Event Storming del contexto]
   ES --> M[3. Modelo de dominio<br/>checkpoint: aprueba el equipo]
   M --> Q[4. Maquetas<br/>checkpoint: aprueban Laura y Mariela]
   Q --> S[5. Specs y plan de incrementos<br/>checkpoint: aprueba el equipo]
@@ -113,8 +113,8 @@ flowchart TD
 
 ### Workflow por contexto acotado
 
-1. **Historias del contexto.** Se identifican las historias de BL-F0 que caen en el contexto y sus reglas. En el piloto: HU-01 y HU-30.
-2. **Event Storming del contexto.** Un taller enfocado en esas historias. Salen eventos, comandos, actores, políticas, reglas y dudas.
+1. **Historias del contexto.** Se revisan todas las historias de BL-F0 que caen en el contexto, con sus reglas. En el piloto: HU-01, HU-22.1 y HU-30. HU-22.1 (importación masiva) se analiza con las demás, aunque el piloto no la construye.
+2. **Event Storming del contexto.** Un solo taller para todas esas historias. Salen eventos, comandos, actores, políticas, reglas y dudas.
 3. **Modelo de dominio.** Lo propone la IA a partir del Event Storming: agregados, entidades, objetos de valor, eventos de dominio, invariantes (las RN) y contratos con otros sistemas. *Checkpoint: lo aprueba el equipo.*
 4. **Maquetas.** Las pantallas desde el punto de vista del usuario, para operar ese dominio. *Checkpoint: las aprueban Laura y Mariela.*
 5. **Specs y plan de incrementos.** Una spec por historia, con pre y postcondiciones tomadas del modelo, y el plan que divide el contexto en incrementos. *Checkpoint: lo aprueba el equipo.*
@@ -132,7 +132,7 @@ El piloto construye el alta y la búsqueda de destinatarios con el ciclo complet
 ### Alcance
 
 - **Incluido:** alta de persona y de establecimiento (HU-01) con sus reglas RN005 a RN013; consulta al padrón con carga manual de contingencia (RN006), contra un padrón simulado; búsqueda de destinatarios (HU-30).
-- **Excluido:** importación masiva por CSV (HU-22.1), adjuntos, integración real con el padrón, migración de datos y puesta en producción.
+- **Excluido:** construcción de la importación masiva por CSV (HU-22.1, que sí se analiza en el Event Storming), adjuntos, integración real con el padrón, migración de datos y puesta en producción.
 
 ### Incrementos propuestos
 
@@ -219,7 +219,7 @@ flowchart LR
 | 1. Descubrimiento del dominio | Entender el dominio en palabras de las expertas: actores, hechos, reglas, vocabulario y dudas | Laura y Mariela; Víctor conduce; Pablo observa | [Convocatoria](https://github.com/vvalotto/beneficiarios-sanmartin-docs/blob/main/01-funcional/2026-12-22_convocatoria-entrevista-descubrimiento-dominio.md) y BL-F0 | Descubrimiento del dominio validado con ellas |
 | 2. Atributos de calidad | Confirmar atributos, clasificación e impacto, y poner medidas a los escenarios | Marcelo como PO, Laura y Mariela, y quien conozca la arquitectura actual | [Propuesta por atributo](https://github.com/vvalotto/beneficiarios-sanmartin-docs/tree/main/02-atributos-calidad/propuesta) y el pedido de datos | Atributos priorizados y drivers confirmados |
 | 3. Inicio del piloto | Acordar el contexto, el equipo, la caja de tiempo y qué se mide | Equipo constructivo, Pablo | Este documento | Plan del piloto acordado |
-| 4. Event Storming de Destinatarios | Recorrer el contexto: eventos, comandos, actores, políticas, reglas y dudas | Laura, Mariela, Pablo y el equipo constructivo | HU-01, HU-30 y el descubrimiento del dominio | Insumo para el modelo de dominio |
+| 4. Event Storming de Destinatarios | Recorrer el contexto: eventos, comandos, actores, políticas, reglas y dudas | Laura, Mariela, Pablo y el equipo constructivo | HU-01, HU-22.1, HU-30 y el descubrimiento del dominio | Insumo para el modelo de dominio |
 | 5. Revisión de maquetas | Validar que las pantallas permiten operar el dominio como se trabaja en la práctica | Laura y Mariela, con Pablo | Modelo de dominio aprobado y maquetas | Maquetas aprobadas (checkpoint) |
 | 6. Retrospectiva del piloto | Revisar lo aprendido y decidir los ajustes | Todo el equipo | Datos de “Qué medimos” y las mini retrospectivas | Informe del piloto y Base Operativa ajustada |
 

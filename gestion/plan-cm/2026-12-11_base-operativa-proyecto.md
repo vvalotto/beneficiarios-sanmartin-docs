@@ -140,7 +140,7 @@ develop   ← integración; un PR por historia
 
 ### 5.3 Piloto constructivo (Incremento 0)
 
-Antes de construir en serio, el equipo recorre los dos workflows en un contexto acotado y de bajo riesgo, con datos ficticios. El objetivo es probar el método, el perfil Java de `/implement-us` y los controles, no entregar producto. Propuesta: contexto **Destinatarios** (HU-01, HU-30), en cuatro incrementos. Detalle en [`2026-12-24_propuesta-piloto-constructivo.md`](2026-12-24_propuesta-piloto-constructivo.md).
+Antes de construir en serio, el equipo recorre los dos workflows en un contexto acotado y de bajo riesgo, con datos ficticios. El objetivo es probar el método, el perfil Java de `/implement-us` y los controles, no entregar producto. Propuesta: contexto **Destinatarios** (se analizan HU-01, HU-22.1 y HU-30; se construyen HU-01 y la búsqueda de HU-30), en cuatro incrementos. Detalle en [`2026-12-24_propuesta-piloto-constructivo.md`](2026-12-24_propuesta-piloto-constructivo.md).
 
 Después del piloto se evalúa un Event Storming de los flujos más críticos de toda la aplicación.
 
