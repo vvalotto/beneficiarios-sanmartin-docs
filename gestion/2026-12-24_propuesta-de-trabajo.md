@@ -14,7 +14,7 @@ La propuesta tiene tres piezas que funcionan juntas:
 - **La construcción asistida por IA** con `/implement-us`: cada historia pasa de la especificación al código y las pruebas con IA, con aprobaciones humanas en el camino.
 - **Los controles de calidad automáticos:** el CI bloquea lo que no cumple las reglas de diseño, cobertura y seguridad.
 
-El sistema se piensa con **Diseño Guiado por el Dominio (DDD)**: se divide en contextos acotados que sirven tanto para modularizar como para organizar el equipo. Antes de la construcción real, proponemos un **piloto constructivo** en un contexto chico para ajustar el método con datos propios.
+El sistema se piensa con **Diseño Guiado por el Dominio (DDD)**: se divide en contextos acotados que sirven tanto para modularizar como para organizar el equipo. Antes de la construcción real, proponemos un **piloto constructivo** en un solo contexto, completo, para ajustar el método con datos propios.
 
 Todo lo que sigue es **borrador para discutir**. Nada está cerrado hasta que el equipo lo apruebe.
 
@@ -61,7 +61,7 @@ Cómo tiene que comportarse el sistema: picos de uso, seguridad, disponibilidad,
 
 | Documento | Qué encontrás | Estado |
 | --- | --- | --- |
-| [Propuesta del piloto constructivo](../gestion/plan-cm/2026-12-24_propuesta-piloto-constructivo.md) | Los contextos acotados como forma de dividir el sistema y el equipo, el piloto en Destinatarios con sus cuatro incrementos, qué esperamos aprender y los encuentros propuestos | Propuesta para discutir |
+| [Propuesta del piloto constructivo](../gestion/plan-cm/2026-12-24_propuesta-piloto-constructivo.md) | Los contextos acotados como forma de dividir el sistema y el equipo, el piloto en Destinatarios con su funcionalidad completa en seis incrementos, qué esperamos aprender y los encuentros propuestos | Propuesta para discutir |
 
 ## Qué necesitamos decidir juntos
 

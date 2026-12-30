@@ -7,7 +7,7 @@
 
 ## Objetivo de la propuesta
 
-Proponemos hacer un **piloto constructivo**: construir de punta a punta una porción chica del sistema, dentro de un único contexto acotado. El objetivo es probar cómo trabaja el equipo con el método antes de encarar la construcción real.
+Proponemos hacer un **piloto constructivo**: construir de punta a punta un único contexto acotado, con toda su funcionalidad. El objetivo es probar cómo trabaja el equipo con el método antes de encarar la construcción real.
 
 No es un MVP. El piloto no busca entregar valor al usuario ni llegar a producción. Lo que se pone a prueba es el proceso:
 
@@ -72,7 +72,7 @@ Preguntas que se van respondiendo en el Event Storming de cada contexto:
 
 Proponemos hacer el piloto en **Destinatarios**. Es el candidato que mejor cumple los criterios: tiene reglas reales y una integración, pero depende poco del resto y su límite difícilmente cambie en el Event Storming.
 
-**Qué es:** una aplicación funcional limitada, construida con el método completo, en un ambiente de prueba y con datos ficticios.
+**Qué es:** el contexto Destinatarios con su funcionalidad completa, construido con el método completo, en un ambiente de prueba y con datos ficticios.
 
 **Qué no es:** no es un MVP ni la primera versión del producto. No reemplaza nada del sistema actual y no compromete el diseño de los demás contextos.
 
@@ -113,7 +113,7 @@ flowchart TD
 
 ### Workflow por contexto acotado
 
-1. **Historias del contexto.** Se revisan todas las historias de BL-F0 que caen en el contexto, con sus reglas. En el piloto: HU-01, HU-22.1 y HU-30. HU-22.1 (importación masiva) se analiza con las demás, aunque el piloto no la construye.
+1. **Historias del contexto.** Se revisan todas las historias de BL-F0 que caen en el contexto, con sus reglas. En el piloto: HU-01, HU-22.1 y HU-30.
 2. **Event Storming del contexto.** Un solo taller para todas esas historias. Salen eventos, comandos, actores, políticas, reglas y dudas.
 3. **Modelo de dominio.** Lo propone la IA a partir del Event Storming: agregados, entidades, objetos de valor, eventos de dominio, invariantes (las RN) y contratos con otros sistemas. *Checkpoint: lo aprueba el equipo.*
 4. **Maquetas.** Las pantallas desde el punto de vista del usuario, para operar ese dominio. *Checkpoint: las aprueban Laura y Mariela.*
@@ -127,12 +127,12 @@ Es el que ya define la Base Operativa (§5.2): spec de la historia → rama → 
 
 ## Diseño del experimento
 
-El piloto construye el alta y la búsqueda de destinatarios con el ciclo completo de la Base Operativa, desde la historia hasta el merge con CI en verde.
+El piloto construye la funcionalidad completa del contexto Destinatarios (HU-01, HU-22.1 y HU-30) con el ciclo completo de la Base Operativa, desde la historia hasta el merge con CI en verde.
 
 ### Alcance
 
-- **Incluido:** alta de persona y de establecimiento (HU-01) con sus reglas RN005 a RN013; consulta al padrón con carga manual de contingencia (RN006), contra un padrón simulado; búsqueda de destinatarios (HU-30).
-- **Excluido:** construcción de la importación masiva por CSV (HU-22.1, que sí se analiza en el Event Storming), adjuntos, integración real con el padrón, migración de datos y puesta en producción.
+- **Incluido:** las tres historias del contexto, con sus 15 reglas. Alta de persona y de establecimiento, con adjuntos y consulta al padrón (HU-01, RN005 a RN013); búsqueda, edición, baja lógica y su reversión (HU-30, RN001 a RN004); importación masiva por CSV (HU-22.1, RN048 y RN049).
+- **Excluido:** lo que no es funcionalidad del contexto. La integración real con el padrón se reemplaza por un padrón simulado; lo que depende de otros contextos, como el filtro por beneficio (RN001), se resuelve con datos simulados. Tampoco incluye migración de datos ni puesta en producción.
 
 ### Incrementos propuestos
 
@@ -142,15 +142,17 @@ El plan definitivo sale del paso 5 del workflow por contexto. Esta es la propues
 | --- | --- | --- |
 | 1 | Alta de persona con las reglas de duplicados (RN009 a RN012), sin padrón | Esqueleto que recorre todo el pipeline, de la pantalla a la persistencia |
 | 2 | Consulta al padrón con carga manual de contingencia (RN006), detrás de un adaptador | Probar una integración con test de contrato contra un padrón simulado |
-| 3 | Alta de establecimiento y las reglas restantes (RN005, RN007, RN013) | Extender el modelo sin romper lo construido |
-| 4 | Búsqueda de destinatarios (HU-30) | Cerrar el contexto con una consulta |
+| 3 | Alta de establecimiento, adjuntos y las reglas restantes (RN005, RN007, RN013) | Extender el modelo sin romper lo construido |
+| 4 | Búsqueda de destinatarios, con filtros combinables y ordenamiento (HU-30, RN001 a RN003) | Sumar una consulta sobre el modelo construido |
+| 5 | Edición, baja lógica con confirmación y su reversión (HU-30, RN004) | Probar el ciclo de vida del destinatario y los permisos por rol |
+| 6 | Importación masiva por CSV (HU-22.1, RN048 y RN049) | Cerrar el contexto reutilizando las reglas del alta en un proceso masivo |
 
-Cada incremento cierra con una mini retrospectiva, así el piloto entrega cuatro mediciones y no una sola al final.
+Cada incremento cierra con una mini retrospectiva, así el piloto entrega seis mediciones y no una sola al final.
 
 ### Condiciones
 
 - **Equipo:** quienes van a construir el sistema, con Pablo en el rol funcional y Laura y Mariela validando las reglas. La asignación concreta la define el equipo.
-- **Duración:** a definir con el equipo. Sugerimos una caja de tiempo fija, de dos a tres semanas, para que el resultado se pueda comparar.
+- **Duración:** a definir con el equipo. Sugerimos una caja de tiempo fija, estimada para el contexto completo, y revisarla con lo que se mida en el incremento 1.
 - **Ambiente:** repositorio de código, CI con los controles del perfil Java (ArchUnit, JaCoCo, PMD o SpotBugs, OWASP Dependency-Check) y un ambiente de prueba. Hay que definirlos antes de arrancar.
 - **Datos:** solo ficticios. Ningún dato real entra en los prompts de la IA (Base Operativa §7).
 
@@ -170,7 +172,7 @@ Cada incremento cierra con una mini retrospectiva, así el piloto entrega cuatro
 
 El piloto sale bien si se **aprende** lo suficiente para ajustar el método, aunque el código no se use después. En concreto:
 
-- Las historias del alcance llegan a merge con CI en verde y con las reglas RN005 a RN013 verificadas por tests.
+- Las historias del alcance llegan a merge con CI en verde y con las 15 reglas del contexto verificadas por tests.
 - Laura y Mariela confirman que el comportamiento coincide con lo que conocen del dominio.
 - El equipo identifica los cambios concretos que necesita la Base Operativa antes de la construcción real.
 
@@ -180,7 +182,7 @@ El piloto convierte supuestos sobre el método en evidencia propia del equipo, c
 
 ### Qué gana el proyecto
 
-- **Se equivoca barato.** Los problemas del método, del perfil Java o de la coordinación aparecen en un contexto chico y no en medio de la construcción real.
+- **Se equivoca barato.** Los problemas del método, del perfil Java o de la coordinación aparecen en un solo contexto y no en medio de la construcción real.
 - **El método se ajusta con datos.** La Base Operativa pasa de propuesta a acuerdo probado.
 - **Se prueba la división en contextos.** Se ve si un contexto se puede construir con su propio modelo y contrato, que es la base para dividir el equipo después.
 - **Se calibra la capacidad.** El equipo tiene una primera referencia real de cuánto tarda una historia con este método.
