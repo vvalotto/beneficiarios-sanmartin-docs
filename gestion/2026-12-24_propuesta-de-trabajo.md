@@ -28,7 +28,7 @@ Todos los documentos están en el repositorio del proyecto, en la rama `main`. E
 
 | Documento | Qué encontrás | Estado |
 | --- | --- | --- |
-| [Base Operativa del Proyecto (v0.3)](../gestion/plan-cm/2026-12-11_base-operativa-proyecto.md) | Fases y líneas base, quién aprueba cada etapa, los ciclos por contexto, iteración e historia, y la política de uso de IA | Borrador para acordar |
+| [Base Operativa del Proyecto (v0.3)](../gestion/plan-cm/2026-12-11_base-operativa-proyecto.md) | Fases y líneas base, quién aprueba cada etapa, los ciclos por contexto, iteración y especificación, y la política de uso de IA | Borrador para acordar |
 | [Anexo: proyectos de referencia](../gestion/plan-cm/2026-12-11_anexo-referencias-cognion-ataraxiadive.md) | De dónde sale el método: dos proyectos donde ya se aplicó | Referencia |
 | [Resumen de la reunión inicial (03/12)](../00-contexto/2026-12-03_resumen-reunion-inicial.md) | Punto de partida: equipo, sistema actual, problemas y fases acordadas | Cerrado |
 
@@ -61,7 +61,7 @@ Cómo tiene que comportarse el sistema: picos de uso, seguridad, disponibilidad,
 
 | Documento | Qué encontrás | Estado |
 | --- | --- | --- |
-| [Propuesta del piloto constructivo](../gestion/plan-cm/2026-12-24_propuesta-piloto-constructivo.md) | Los contextos acotados como forma de dividir el sistema y el equipo, el piloto en Destinatarios con su funcionalidad completa (un incremento, con una iteración de modelado y tres de construcción), qué esperamos aprender y los encuentros propuestos | Propuesta para discutir |
+| [Propuesta del piloto constructivo](../gestion/plan-cm/2026-12-24_propuesta-piloto-constructivo.md) | Los contextos acotados como forma de dividir el sistema y el equipo, el piloto en Destinatarios con su funcionalidad completa (un incremento, con tres iteraciones), qué esperamos aprender y los encuentros propuestos | Propuesta para discutir |
 
 ## Qué necesitamos decidir juntos
 
@@ -75,7 +75,7 @@ La idea es que la reunión no sea para presentar los documentos sino para decidi
    - Encuentro 2: atributos de calidad con Marcelo.
    - Encuentro 3: inicio del piloto.
    - Encuentro 4: Event Storming del contexto Destinatarios.
-   - Encuentro 5: revisión de maquetas.
+   - Encuentro 5: validación del modelo y las maquetas.
    - Encuentro 6: retrospectiva del piloto.
 
 **Datos que nos faltan y que la reunión puede destrabar:**
