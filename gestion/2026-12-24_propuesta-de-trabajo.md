@@ -11,10 +11,10 @@ Proponemos encarar la reingeniería de Beneficiarios con un método ya probado y
 La propuesta tiene tres piezas que funcionan juntas:
 
 - **El método IEDD:** el trabajo avanza por capas (dominio, arquitectura, modelo, especificación, implementación). Entre capa y capa, una persona aprueba lo producido antes de seguir.
-- **La construcción asistida por IA** con `/implement-us`: cada historia pasa de la especificación al código y las pruebas con IA, con aprobaciones humanas en el camino.
-- **Los controles de calidad automáticos:** el CI bloquea lo que no cumple las reglas de diseño, cobertura y seguridad.
+- **La construcción asistida por IA** con `/implement-us`: cada historia pasa de la especificación al código y las pruebas con IA, con aprobaciones humanas en el camino. Ya tiene su versión para Java, el [kit claude-dev-kit-java](https://github.com/vvalotto/claude-dev-kit-java).
+- **Los controles de calidad automáticos:** lo que no cumple las reglas de arquitectura, cobertura y complejidad no avanza. También tienen su versión para Java.
 
-El sistema se piensa con **Diseño Guiado por el Dominio (DDD)**: se divide en contextos acotados que sirven tanto para modularizar como para organizar el equipo. Antes de la construcción real, proponemos un **piloto constructivo** en un solo contexto, completo, para ajustar el método con datos propios.
+El sistema se piensa con **Diseño Guiado por el Dominio (DDD)**: se divide en contextos acotados que sirven tanto para modularizar como para organizar el equipo. Antes de la construcción real, proponemos un **piloto constructivo** en un solo contexto, completo, para ajustar el método con datos propios. El kit Java se probó en proyectos de ejemplo; el piloto lo prueba en un proyecto real y con un equipo.
 
 Todo lo que sigue es **borrador para discutir**. Nada está cerrado hasta que el equipo lo apruebe.
 
@@ -28,7 +28,7 @@ Todos los documentos están en el repositorio del proyecto, en la rama `main`. E
 
 | Documento | Qué encontrás | Estado |
 | --- | --- | --- |
-| [Base Operativa del Proyecto (v0.3)](../gestion/plan-cm/2026-12-11_base-operativa-proyecto.md) | Fases y líneas base, quién aprueba cada etapa, los ciclos por contexto, iteración y especificación, y la política de uso de IA | Borrador para acordar |
+| [Base Operativa del Proyecto (v0.4)](../gestion/plan-cm/2026-12-11_base-operativa-proyecto.md) | Fases y líneas base, quién aprueba cada etapa, los ciclos por contexto, iteración y especificación, las herramientas para Java, y la política de uso de IA | Borrador para acordar |
 | [Anexo: proyectos de referencia](../gestion/plan-cm/2026-12-11_anexo-referencias-cognion-ataraxiadive.md) | De dónde sale el método: dos proyectos donde ya se aplicó | Referencia |
 | [Resumen de la reunión inicial (03/12)](../00-contexto/2026-12-03_resumen-reunion-inicial.md) | Punto de partida: equipo, sistema actual, problemas y fases acordadas | Cerrado |
 
@@ -80,6 +80,7 @@ La idea es que la reunión no sea para presentar los documentos sino para decidi
 
 **Datos que nos faltan y que la reunión puede destrabar:**
 
+- Qué sistema operativo usa cada integrante del equipo: el kit Java está probado en macOS y Linux, no en Windows.
 - Quién conoce la arquitectura del sistema actual, para la sesión de calidad.
 - Si la base de datos actual es PostgreSQL.
 - Si la Muni ya opera infraestructura de contenedores orquestados, porque eso cambia la discusión sobre microservicios.
