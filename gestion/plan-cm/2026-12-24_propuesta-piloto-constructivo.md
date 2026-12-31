@@ -1,9 +1,9 @@
 # Propuesta de piloto constructivo y encuentros de descubrimiento
 
 > Estado documental: borrador · Para presentar al equipo
-> Relacionado: [Base Operativa v0.3](2026-12-11_base-operativa-proyecto.md) (§5) · [BL-F0](../../01-funcional/bl-f0/README.md) · [Propuesta de atributos de calidad](../../02-atributos-calidad/propuesta/README.md)
+> Relacionado: [Base Operativa v0.4](2026-12-11_base-operativa-proyecto.md) (§5) · [BL-F0](../../01-funcional/bl-f0/README.md) · [Propuesta de atributos de calidad](../../02-atributos-calidad/propuesta/README.md)
 > Versión editable: [Claude Docs](https://claude.ai/artifact/AdYv1zdh9VibvSkAQZczqe)
-> Autor: Víctor Valotto · Última actualización: 2026-12-30
+> Autor: Víctor Valotto · Última actualización: 2026-12-31
 
 ## Objetivo de la propuesta
 
@@ -13,7 +13,7 @@ El resultado es una parte de la aplicación funcionando y validada por el equipo
 
 - **El método IEDD**: fases, baselines y gates con aprobación humana.
 - **La ejecución asistida por IA** con `/implement-us`: de la especificación al plan, el código y las pruebas, con checkpoints humanos.
-- **Los controles de calidad automáticos** en CI, con el perfil Java del proyecto.
+- **Los controles de calidad automáticos** para Java, dentro de `/implement-us` y en CI.
 
 En paralelo, proponemos tres encuentros de trabajo para descubrir y validar lo que todavía no sabemos: el dominio, los atributos de calidad y los límites entre contextos.
 
@@ -23,7 +23,7 @@ Ya existen la base metodológica y el primer relevamiento. Todo está en el [rep
 
 | Activo | Qué es | Estado |
 | --- | --- | --- |
-| [Base Operativa](https://github.com/vvalotto/beneficiarios-sanmartin-docs/blob/main/gestion/plan-cm/2026-12-11_base-operativa-proyecto.md) | Fases, baselines, gates y construcción asistida por IA | Borrador v0.2 |
+| [Base Operativa](https://github.com/vvalotto/beneficiarios-sanmartin-docs/blob/main/gestion/plan-cm/2026-12-11_base-operativa-proyecto.md) | Fases, baselines, gates y construcción asistida por IA | Borrador v0.4 |
 | [BL-F0](https://github.com/vvalotto/beneficiarios-sanmartin-docs/tree/main/01-funcional/bl-f0) | Relevamiento AS-IS de Pablo: 32 fichas, 91 reglas de negocio, glosario, integraciones y 19 observaciones | Borrador, falta validar |
 | [Propuesta de atributos de calidad](https://github.com/vvalotto/beneficiarios-sanmartin-docs/tree/main/02-atributos-calidad/propuesta) | 17 atributos candidatos con 24 escenarios, clasificación e impacto propuestos | Borrador, para la sesión de calidad |
 | [Convocatoria a la entrevista de dominio](https://github.com/vvalotto/beneficiarios-sanmartin-docs/blob/main/01-funcional/2026-12-22_convocatoria-entrevista-descubrimiento-dominio.md) | Encuentro con Laura y Mariela | Operativo |
@@ -115,14 +115,14 @@ flowchart TD
   V --> S[4. Especificaciones]
   S --> P[5. Plan de iteraciones<br/>checkpoint: equipo]
   P --> I[6. Iteraciones]
-  I --> C[7. Cierre del incremento]
+  I --> C[7. Cierre del incremento<br/>con ArchitectAnalyst]
   I -. cada iteración .-> WI
   subgraph WI[Workflow por iteración]
-    t[Tomar sus especificaciones] --> imp[Implementar cada una] --> pp[Probar de punta a punta] --> mr[Mini retrospectiva]
+    t[Tomar sus especificaciones] --> imp[Implementar cada una] --> pp[Probar de punta a punta] --> dr[Revisar el diseño<br/>con DesignReviewer] --> mr[Mini retrospectiva]
   end
   imp -. cada especificación .-> WE
   subgraph WE[Workflow por especificación]
-    b["/implement-us con 3 aprobaciones"] --> c[Controles en commit, push y CI] --> d[PR con revisión de otra persona] --> e[Merge a develop]
+    b["/implement-us con 3 aprobaciones"] --> c[Controles en CI] --> d[PR con revisión de otra persona] --> e[Merge a develop]
   end
 ```
 
@@ -134,18 +134,19 @@ flowchart TD
 4. **Especificaciones.** Con todo lo validado se generan las especificaciones, con pre y postcondiciones tomadas del modelo. Cada una cubre una historia de Pablo completa o una parte, y entre todas cubren todas las reglas.
 5. **Plan de iteraciones.** Se propone recién cuando están todas las especificaciones, y las agrupa. Una iteración puede combinar especificaciones de historias distintas. *Checkpoint: el equipo aprueba las especificaciones y el plan.*
 6. **Iteraciones.** Cada una corre el workflow por iteración. La primera es la más chica posible.
-7. **Cierre del incremento.** Prueba de aceptación del contexto completo, línea base, versión etiquetada, retrospectiva y revisión del mapa de contextos con lo aprendido.
+7. **Cierre del incremento.** Prueba de aceptación del contexto completo, línea base, versión etiquetada, retrospectiva y revisión del mapa de contextos con lo aprendido. **ArchitectAnalyst** mide la arquitectura: ciclos entre paquetes, violaciones de capas, acoplamiento y estabilidad. Informa y no bloquea; el equipo decide en la retrospectiva qué hacer con cada hallazgo crítico. La medición queda en la línea base, para comparar con el incremento siguiente. En el piloto es la primera medición: todavía no hay tendencia.
 
 ### Workflow por iteración
 
 1. **Tomar sus especificaciones.** Las que el plan asignó a la iteración, ya aprobadas.
 2. **Implementar cada una.** Una vuelta del workflow por especificación por cada una.
 3. **Probar de punta a punta.** Se verifica el resultado definido para la iteración, con todo integrado en `develop`.
-4. **Mini retrospectiva.** Los ajustes del método se aplican en la iteración siguiente. Con la última iteración se pasa al cierre del incremento.
+4. **Revisar el diseño.** Se corre DesignReviewer sobre todo el código, no solo lo nuevo: acoplamiento, dependencias circulares y clases con demasiadas responsabilidades se ven al comparar clases entre sí. Cada hallazgo crítico se corrige o se acepta con su motivo antes de cerrar la iteración.
+5. **Mini retrospectiva.** Los ajustes del método se aplican en la iteración siguiente. Con la última iteración se pasa al cierre del incremento.
 
 ### Workflow por especificación
 
-Es el que ya define la Base Operativa (§5.3): especificación aprobada → rama → `/implement-us`, con las tres aprobaciones humanas (escenarios BDD, plan y documentación) → controles automáticos en commit, push y CI → PR con revisión de otra persona → merge a `develop`.
+Es el que ya define la Base Operativa (§5.3): especificación aprobada → rama → `/implement-us`, con las tres aprobaciones humanas (escenarios BDD, plan y documentación) → controles automáticos en CI → PR con revisión de otra persona → merge a `develop`.
 
 ## Diseño del experimento
 
@@ -181,14 +182,16 @@ RN008, todo o nada al guardar, y RN005, la clase no cambia, se vuelven a verific
 Cada ciclo tiene su propio cierre:
 
 - **Especificación:** PR revisado por otra persona e integrado a `develop`.
-- **Iteración:** resultado verificable de punta a punta y mini retrospectiva. El piloto entrega así mediciones por especificación y tres instancias para ajustar el método antes del final.
-- **Incremento:** prueba de aceptación del contexto completo, línea base `BL-001`, paso a `main` y versión etiquetada.
+- **Iteración:** resultado verificable de punta a punta, diseño revisado con DesignReviewer y mini retrospectiva. El piloto entrega así mediciones por especificación y tres instancias para ajustar el método antes del final.
+- **Incremento:** prueba de aceptación del contexto completo, medición de la arquitectura con ArchitectAnalyst, línea base `BL-001`, paso a `main` y versión etiquetada.
 
 ### Condiciones
 
 - **Equipo:** quienes van a construir el sistema, con Pablo en el rol funcional y Laura y Mariela validando las reglas. La asignación concreta la define el equipo.
 - **Duración:** a definir con el equipo. Sugerimos una caja de tiempo fija, estimada para el contexto completo, y revisarla con lo que se mida en la Iteración 1.
-- **Ambiente:** repositorio de código, CI con los controles del perfil Java (ArchUnit, JaCoCo, PMD o SpotBugs, OWASP Dependency-Check) y un ambiente de prueba. Hay que definirlos antes de arrancar.
+- **Ambiente:** repositorio de código, CI y un ambiente de prueba. Hay que definirlos antes de arrancar.
+- **Herramientas:** el [kit Java de `/implement-us`](https://github.com/vvalotto/claude-dev-kit-java) (v1.0.0), con el perfil `hexagonal-ddd-bc`, y los controles de [software_limpio_java](https://github.com/vvalotto/software_limpio_java). OWASP Dependency-Check se suma aparte en CI. Cada integrante necesita JDK 21 o posterior, Git y Claude Code, en macOS, Linux o WSL. Detalle en la Base Operativa (§5.4).
+- **A resolver en US-0.1.1:** cómo se combina el perfil hexagonal con Spring Boot, y cómo se construyen las pantallas, porque el kit cubre solo Java.
 - **Datos:** solo ficticios. Ningún dato real entra en los prompts de la IA (Base Operativa §7).
 
 ### Qué medimos
@@ -196,11 +199,11 @@ Cada ciclo tiene su propio cierre:
 | Aspecto | Qué miramos | De dónde sale |
 | --- | --- | --- |
 | Especificación | Cuántas preguntas o correcciones necesitó cada especificación antes de poder construirse | Checkpoints de `/implement-us` |
-| Ciclo | Tiempo desde la especificación aprobada hasta el merge | Historial del repositorio |
+| Ciclo | Tiempo desde la especificación aprobada hasta el merge | Historial del repositorio y tiempos por fase que registra el kit |
 | Retrabajo | Cuántas veces volvió el código a una etapa anterior y por qué | Checkpoints y revisiones de PR |
-| Calidad | Hallazgos de los controles automáticos y defectos que encontró la revisión humana | CI y revisiones |
+| Calidad | Hallazgos de los controles automáticos, de DesignReviewer por iteración y de ArchitectAnalyst al cierre, y defectos que encontró la revisión humana | CI y revisiones |
 | Cobertura de reglas | Qué reglas RN quedaron verificadas con tests | Trazabilidad de tests a RN |
-| Perfil Java | Qué falló o faltó en `/implement-us` y en los controles para Java | Registro del equipo |
+| Kit Java | Qué falló o faltó en `/implement-us` y en los controles al usarlos en un proyecto real y en equipo | Registro del equipo |
 | Experiencia del equipo | Qué ayudó, qué estorbó y qué cambiaría cada persona | Retrospectiva |
 
 ### Criterio de éxito
@@ -218,7 +221,7 @@ El piloto convierte supuestos sobre el método en evidencia propia del equipo, c
 
 ### Qué gana el proyecto
 
-- **Se equivoca barato.** Los problemas del método, del perfil Java o de la coordinación aparecen en un solo contexto y no en medio de la construcción real.
+- **Se equivoca barato.** Los problemas del método, del kit Java o de la coordinación aparecen en un solo contexto y no en medio de la construcción real.
 - **El método se ajusta con datos.** La Base Operativa pasa de propuesta a acuerdo probado.
 - **Se prueba la división en contextos.** Se ve si un contexto se puede construir con su propio modelo y contrato, que es la base para dividir el equipo después.
 - **Se calibra la capacidad.** El equipo tiene una primera referencia real de cuánto tarda una especificación con este método.
@@ -229,8 +232,8 @@ El piloto convierte supuestos sobre el método en evidencia propia del equipo, c
 Al cerrar el piloto, un informe breve con:
 
 1. **Lo que funcionó y lo que no** del método, con los datos de “Qué medimos”.
-2. **Cambios propuestos a la Base Operativa** (versión 0.3): gates, plantillas, checkpoints y controles.
-3. **Ajustes al perfil Java** de `/implement-us` y de los controles de calidad.
+2. **Cambios propuestos a la Base Operativa** (próxima versión): gates, plantillas, checkpoints y controles.
+3. **Ajustes al kit Java** de `/implement-us` y de los controles de calidad.
 4. **Lecciones sobre el contexto:** si el límite de Destinatarios se sostuvo y qué contrato necesitó con los demás.
 5. **Una recomendación** sobre cómo organizar el equipo por contextos en la construcción real.
 

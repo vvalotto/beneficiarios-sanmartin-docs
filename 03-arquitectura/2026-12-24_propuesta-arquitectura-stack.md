@@ -3,7 +3,7 @@
 > Estado documental: borrador · Hipótesis para validar en la fase 3b (BL-A1), registrar como ADRs
 > Relacionado: [Base Operativa](../gestion/plan-cm/2026-12-11_base-operativa-proyecto.md) · [Propuesta del piloto](../gestion/plan-cm/2026-12-24_propuesta-piloto-constructivo.md) · [Atributos de calidad](../02-atributos-calidad/propuesta/README.md)
 > Versión editable: [Claude Docs](https://claude.ai/artifact/NKQ1vMhJ2UEUMg4xVv9xA6)
-> Autor: Víctor Valotto · Última actualización: 2026-12-24
+> Autor: Víctor Valotto · Última actualización: 2026-12-31
 
 ## Qué se decide y con qué criterios
 
@@ -111,7 +111,7 @@ Esta estructura es lo que hace posible la testabilidad que necesita la construcc
 
 ## Decisión 2: stack del backend
 
-Recomendamos **Java**. El equipo ya trabaja en Java 21, el sistema actual está en Java y el ecosistema Spring trae soporte específico para monolitos modulares. El costo es adaptar `/implement-us` y los controles a Java, algo que la Base Operativa ya preveía como trabajo del Incremento 0.
+Recomendamos **Java**. El equipo ya trabaja en Java 21, el sistema actual está en Java y el ecosistema Spring trae soporte específico para monolitos modulares. `/implement-us` y los controles de calidad ya tienen su versión para Java ([claude-dev-kit-java](https://github.com/vvalotto/claude-dev-kit-java)). Falta probarlos en un proyecto real, que es trabajo del Incremento 0.
 
 ### Java o Python
 
@@ -119,13 +119,13 @@ Recomendamos **Java**. El equipo ya trabaja en Java 21, el sistema actual está 
 | --- | --- | --- |
 | Conocimiento del equipo | Lo usa hoy | A confirmar |
 | Continuidad con el sistema actual | Mismo lenguaje: facilita la convivencia y la migración | Cambio de lenguaje durante la reingeniería |
-| `/implement-us` y controles | Hay que hacer el perfil Java | Ya probados en Cognion y AtaraxiaDive |
+| `/implement-us` y controles | Disponibles, con perfil hexagonal y DDD; probados en proyectos de ejemplo | Ya probados en Cognion y AtaraxiaDive |
 | Límites entre módulos | Spring Modulith y ArchUnit los verifican | import-linter, más manual |
 | Versiones actualizadas y pentests (RES-C02) | LTS con soporte largo y ciclo previsible | Ciclo anual; hay que seguir más dependencias |
 | Velocidad de escritura | Más código ceremonial | Más rápido de escribir y de leer |
 | Rendimiento en picos | Muy bueno con hilos virtuales | Bueno con async, depende del diseño |
 
-Python es viable si el equipo lo domina. El riesgo de cambiar de lenguaje en medio de una reingeniería es mayor que el de adaptar `/implement-us`.
+Python es viable si el equipo lo domina. El riesgo de cambiar de lenguaje en medio de una reingeniería es mayor que el de estrenar el kit Java de `/implement-us`.
 
 ### Stack propuesto por componente
 
@@ -138,9 +138,9 @@ Python es viable si el equipo lo domina. El riesgo de cambiar de lenguaje en med
 | API | REST con OpenAPI (springdoc) | REST con OpenAPI (nativo de FastAPI) |
 | Seguridad | Spring Security con OIDC; proveedor a definir (Autenticar u otro) | OIDC con Authlib; mismo proveedor |
 | Tests y contratos | JUnit 5, Testcontainers, Pact o Spring Cloud Contract | pytest, Testcontainers, Pact o Schemathesis |
-| Controles de calidad | ArchUnit, JaCoCo, PMD o SpotBugs, OWASP Dependency-Check | ruff, mypy, coverage, bandit, pip-audit |
+| Controles de calidad | ArchUnit, JaCoCo, CodeGuard y DesignReviewer (usan PMD, Checkstyle y SpotBugs), OWASP Dependency-Check | ruff, mypy, coverage, bandit, pip-audit |
 | Observabilidad | Micrometer y OpenTelemetry | OpenTelemetry |
-| Empaquetado | Maven o Gradle; imagen de contenedor | uv; imagen de contenedor |
+| Empaquetado | Maven (el kit Java no funciona con Gradle); imagen de contenedor | uv; imagen de contenedor |
 
 ### Si se elige microservicios (opción A)
 
@@ -243,6 +243,6 @@ Las recomendaciones se apoyan en supuestos que el equipo tiene que confirmar:
 ### Próximos pasos
 
 1. Revisar este documento con el equipo junto con la propuesta del piloto.
-2. Usar el piloto en Destinatarios para probar el stack recomendado a escala chica: estructura hexagonal, control de módulos en CI y perfil Java de `/implement-us`.
+2. Usar el piloto en Destinatarios para probar el stack recomendado a escala chica: estructura hexagonal, control de módulos en CI y kit Java de `/implement-us`. Hay que resolver cómo se combina el perfil hexagonal del kit con Spring Boot y Spring Modulith, porque el perfil no trae framework.
 3. Registrar cada decisión como ADR en `03-arquitectura/adr/`, con el resultado del piloto como evidencia.
 4. Cerrar las decisiones en la fase 3b, con los drivers de calidad confirmados en la sesión de atributos (BL-Q1), y aprobarlas como parte de BL-A1.
