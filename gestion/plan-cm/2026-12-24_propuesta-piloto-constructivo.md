@@ -115,10 +115,10 @@ flowchart TD
   V --> S[4. Especificaciones]
   S --> P[5. Plan de iteraciones<br/>checkpoint: equipo]
   P --> I[6. Iteraciones]
-  I --> C[7. Cierre del incremento]
+  I --> C[7. Cierre del incremento<br/>con ArchitectAnalyst]
   I -. cada iteración .-> WI
   subgraph WI[Workflow por iteración]
-    t[Tomar sus especificaciones] --> imp[Implementar cada una] --> pp[Probar de punta a punta] --> mr[Mini retrospectiva]
+    t[Tomar sus especificaciones] --> imp[Implementar cada una] --> pp[Probar de punta a punta] --> dr[Revisar el diseño<br/>con DesignReviewer] --> mr[Mini retrospectiva]
   end
   imp -. cada especificación .-> WE
   subgraph WE[Workflow por especificación]
@@ -134,14 +134,15 @@ flowchart TD
 4. **Especificaciones.** Con todo lo validado se generan las especificaciones, con pre y postcondiciones tomadas del modelo. Cada una cubre una historia de Pablo completa o una parte, y entre todas cubren todas las reglas.
 5. **Plan de iteraciones.** Se propone recién cuando están todas las especificaciones, y las agrupa. Una iteración puede combinar especificaciones de historias distintas. *Checkpoint: el equipo aprueba las especificaciones y el plan.*
 6. **Iteraciones.** Cada una corre el workflow por iteración. La primera es la más chica posible.
-7. **Cierre del incremento.** Prueba de aceptación del contexto completo, línea base, versión etiquetada, retrospectiva y revisión del mapa de contextos con lo aprendido.
+7. **Cierre del incremento.** Prueba de aceptación del contexto completo, línea base, versión etiquetada, retrospectiva y revisión del mapa de contextos con lo aprendido. **ArchitectAnalyst** mide la arquitectura: ciclos entre paquetes, violaciones de capas, acoplamiento y estabilidad. Informa y no bloquea; el equipo decide en la retrospectiva qué hacer con cada hallazgo crítico. La medición queda en la línea base, para comparar con el incremento siguiente. En el piloto es la primera medición: todavía no hay tendencia.
 
 ### Workflow por iteración
 
 1. **Tomar sus especificaciones.** Las que el plan asignó a la iteración, ya aprobadas.
 2. **Implementar cada una.** Una vuelta del workflow por especificación por cada una.
 3. **Probar de punta a punta.** Se verifica el resultado definido para la iteración, con todo integrado en `develop`.
-4. **Mini retrospectiva.** Los ajustes del método se aplican en la iteración siguiente. Con la última iteración se pasa al cierre del incremento.
+4. **Revisar el diseño.** Se corre DesignReviewer sobre todo el código, no solo lo nuevo: acoplamiento, dependencias circulares y clases con demasiadas responsabilidades se ven al comparar clases entre sí. Cada hallazgo crítico se corrige o se acepta con su motivo antes de cerrar la iteración.
+5. **Mini retrospectiva.** Los ajustes del método se aplican en la iteración siguiente. Con la última iteración se pasa al cierre del incremento.
 
 ### Workflow por especificación
 
@@ -181,8 +182,8 @@ RN008, todo o nada al guardar, y RN005, la clase no cambia, se vuelven a verific
 Cada ciclo tiene su propio cierre:
 
 - **Especificación:** PR revisado por otra persona e integrado a `develop`.
-- **Iteración:** resultado verificable de punta a punta y mini retrospectiva. El piloto entrega así mediciones por especificación y tres instancias para ajustar el método antes del final.
-- **Incremento:** prueba de aceptación del contexto completo, línea base `BL-001`, paso a `main` y versión etiquetada.
+- **Iteración:** resultado verificable de punta a punta, diseño revisado con DesignReviewer y mini retrospectiva. El piloto entrega así mediciones por especificación y tres instancias para ajustar el método antes del final.
+- **Incremento:** prueba de aceptación del contexto completo, medición de la arquitectura con ArchitectAnalyst, línea base `BL-001`, paso a `main` y versión etiquetada.
 
 ### Condiciones
 
@@ -200,7 +201,7 @@ Cada ciclo tiene su propio cierre:
 | Especificación | Cuántas preguntas o correcciones necesitó cada especificación antes de poder construirse | Checkpoints de `/implement-us` |
 | Ciclo | Tiempo desde la especificación aprobada hasta el merge | Historial del repositorio y tiempos por fase que registra el kit |
 | Retrabajo | Cuántas veces volvió el código a una etapa anterior y por qué | Checkpoints y revisiones de PR |
-| Calidad | Hallazgos de los controles automáticos y defectos que encontró la revisión humana | CI y revisiones |
+| Calidad | Hallazgos de los controles automáticos, de DesignReviewer por iteración y de ArchitectAnalyst al cierre, y defectos que encontró la revisión humana | CI y revisiones |
 | Cobertura de reglas | Qué reglas RN quedaron verificadas con tests | Trazabilidad de tests a RN |
 | Kit Java | Qué falló o faltó en `/implement-us` y en los controles al usarlos en un proyecto real y en equipo | Registro del equipo |
 | Experiencia del equipo | Qué ayudó, qué estorbó y qué cambiaría cada persona | Retrospectiva |

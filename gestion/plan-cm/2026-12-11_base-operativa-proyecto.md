@@ -64,7 +64,7 @@ Las cuatro fases acordadas el 03/12 se mantienen. **DDD y Event Storming no agre
 | Especificaciones y plan de iteraciones del contexto | Todas las especificaciones y su agrupación en iteraciones | El equipo | Sí, para construir el contexto |
 | Especificación (PR) | Código + tests + controles en verde (§5.4) | Un revisor distinto del autor | Sí, para integrar a `develop` |
 | Iteración | Resultado verificable de punta a punta, revisión de diseño sin críticos pendientes y mini retrospectiva | El equipo | Sí, para empezar la iteración siguiente |
-| Incremento | UAT de dos capas sin hallazgos bloqueantes | Funcional + técnico | Sí, para pasar a `main` y etiquetar |
+| Incremento | UAT de dos capas sin hallazgos bloqueantes e informe de ArchitectAnalyst revisado | Funcional + técnico | Sí, para pasar a `main` y etiquetar |
 | Producción | Pentest y escaneo de dependencias | Lo que defina la Muni | Sí |
 
 Regla de retorno: si una capa descubre que falta algo de una capa anterior, se corrige el artefacto anterior y se vuelve a aprobar. No se arregla "en silencio" en el código ni en la historia.
@@ -99,8 +99,8 @@ La construcción tiene tres ciclos, uno dentro del otro. El **workflow por conte
 
 | Ciclo | Qué es | Cómo cierra | En GitHub |
 |---|---|---|---|
-| **Incremento** | Un contexto acotado completo, o una parte entregable si el contexto es grande | UAT, línea base `BL-NNN`, paso a `main` y tag SemVer | Milestone |
-| **Iteración** | Un grupo de especificaciones que juntas dan un resultado verificable de punta a punta | Resultado verificado y mini retrospectiva | Label en los Issues |
+| **Incremento** | Un contexto acotado completo, o una parte entregable si el contexto es grande | UAT, arquitectura medida (ArchitectAnalyst), línea base `BL-NNN`, paso a `main` y tag SemVer | Milestone |
+| **Iteración** | Un grupo de especificaciones que juntas dan un resultado verificable de punta a punta | Resultado verificado, diseño revisado (DesignReviewer) y mini retrospectiva | Label en los Issues |
 | **Especificación** (`US-incremento.iteración.número`) | La unidad que se construye con `/implement-us`: una historia de Pablo completa o una parte | PR revisado e integrado a `develop` | Issue + archivo + rama |
 
 - **Historia** se usa solo para las historias de Pablo (HU-xx del relevamiento). No son unidades de construcción: cada una genera una o más especificaciones, que en conjunto cubren todas sus reglas.
@@ -118,10 +118,10 @@ flowchart TD
   V --> S[4. Especificaciones]
   S --> P[5. Plan de iteraciones<br/>checkpoint: equipo]
   P --> I[6. Iteraciones]
-  I --> C[7. Cierre del incremento]
+  I --> C[7. Cierre del incremento<br/>con ArchitectAnalyst]
   I -. cada iteración .-> WI
   subgraph WI[Workflow por iteración]
-    t[Tomar sus especificaciones] --> imp[Implementar cada una] --> pp[Probar de punta a punta] --> mr[Mini retrospectiva]
+    t[Tomar sus especificaciones] --> imp[Implementar cada una] --> pp[Probar de punta a punta] --> dr[Revisar el diseño<br/>con DesignReviewer] --> mr[Mini retrospectiva]
   end
   imp -. cada especificación .-> WE
   subgraph WE[Workflow por especificación]
@@ -137,7 +137,7 @@ flowchart TD
 4. **Especificaciones.** Con todo lo validado se generan las especificaciones, con pre y postcondiciones tomadas del modelo. Cada una cubre una historia de Pablo completa o una parte, y entre todas cubren todas las reglas.
 5. **Plan de iteraciones.** Se propone recién cuando están todas las especificaciones, y las agrupa. Una iteración puede combinar especificaciones de historias distintas. *Checkpoint: el equipo aprueba las especificaciones y el plan.*
 6. **Iteraciones.** Cada una corre el workflow por iteración. La primera es la más chica posible.
-7. **Cierre del incremento.** Prueba de aceptación del contexto completo, línea base, versión etiquetada, retrospectiva y revisión del mapa de contextos con lo aprendido. Como no hay Event Storming big picture, este paso es el que mantiene la vista del dominio entero.
+7. **Cierre del incremento.** Prueba de aceptación del contexto completo, línea base, versión etiquetada, retrospectiva y revisión del mapa de contextos con lo aprendido. Como no hay Event Storming big picture, este paso es el que mantiene la vista del dominio entero. **ArchitectAnalyst** mide la arquitectura: ciclos entre paquetes, violaciones de capas, acoplamiento y estabilidad. Informa y no bloquea; el equipo decide en la retrospectiva qué hacer con cada hallazgo crítico. La medición queda en la línea base, para comparar con el incremento siguiente.
 
 Si un paso descubre que falta algo de uno anterior, se vuelve a ese paso y se aprueba otra vez (regla de retorno, §3).
 
@@ -145,8 +145,9 @@ Si un paso descubre que falta algo de uno anterior, se vuelve a ese paso y se ap
 
 1. **Tomar sus especificaciones.** Las que el plan asignó a la iteración, ya aprobadas.
 2. **Implementar cada una.** Una vuelta del workflow por especificación por cada una.
-3. **Probar de punta a punta.** Se verifica el resultado definido para la iteración, con todo integrado en `develop`. Se corre DesignReviewer sobre el código completo: cada hallazgo crítico se corrige o se acepta con su motivo.
-4. **Mini retrospectiva.** Los ajustes del método se aplican en la iteración siguiente. Con la última iteración se pasa al cierre del incremento.
+3. **Probar de punta a punta.** Se verifica el resultado definido para la iteración, con todo integrado en `develop`.
+4. **Revisar el diseño.** Se corre DesignReviewer sobre todo el código, no solo lo nuevo: acoplamiento, dependencias circulares y clases con demasiadas responsabilidades se ven al comparar clases entre sí. Cada hallazgo crítico se corrige o se acepta con su motivo antes de cerrar la iteración.
+5. **Mini retrospectiva.** Los ajustes del método se aplican en la iteración siguiente. Con la última iteración se pasa al cierre del incremento.
 
 ### 5.3 Workflow por especificación
 
