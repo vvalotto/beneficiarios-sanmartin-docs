@@ -3,16 +3,16 @@
 > Estado documental: borrador · Para presentar al equipo
 > Relacionado: [Base Operativa v0.3](2026-12-11_base-operativa-proyecto.md) (§5) · [BL-F0](../../01-funcional/bl-f0/README.md) · [Propuesta de atributos de calidad](../../02-atributos-calidad/propuesta/README.md)
 > Versión editable: [Claude Docs](https://claude.ai/artifact/AdYv1zdh9VibvSkAQZczqe)
-> Autor: Víctor Valotto · Última actualización: 2026-12-24
+> Autor: Víctor Valotto · Última actualización: 2026-12-30
 
 ## Objetivo de la propuesta
 
-Proponemos hacer un **piloto constructivo**: construir de punta a punta una porción chica del sistema, dentro de un único contexto acotado. El objetivo es probar cómo trabaja el equipo con el método antes de encarar la construcción real.
+Proponemos hacer un **piloto constructivo**: construir de punta a punta un único contexto acotado, con toda su funcionalidad. El objetivo es probar cómo trabaja el equipo con el método antes de encarar la construcción real.
 
-No es un MVP. El piloto no busca entregar valor al usuario ni llegar a producción. Lo que se pone a prueba es el proceso:
+El resultado es una parte de la aplicación funcionando y validada por el equipo, en un ambiente de prueba. No es un MVP ni llega a producción. Al construirla se pone a prueba el proceso:
 
 - **El método IEDD**: fases, baselines y gates con aprobación humana.
-- **La ejecución asistida por IA** con `/implement-us`: de la historia a la especificación, el plan, el código y las pruebas, con checkpoints humanos.
+- **La ejecución asistida por IA** con `/implement-us`: de la especificación al plan, el código y las pruebas, con checkpoints humanos.
 - **Los controles de calidad automáticos** en CI, con el perfil Java del proyecto.
 
 En paralelo, proponemos tres encuentros de trabajo para descubrir y validar lo que todavía no sabemos: el dominio, los atributos de calidad y los límites entre contextos.
@@ -41,9 +41,9 @@ Estas son las decisiones que proponemos tomar como punto de partida. Están abie
    - Los de **núcleo** se construyen con más cuidado y con quienes más conocen el dominio.
    - Los **de soporte** se resuelven de forma más simple.
    - Los **genéricos** se compran o se integran.
-5. **Dos workflows, uno dentro del otro.** El workflow por contexto lleva un contexto desde sus historias hasta tenerlo construido. Adentro de cada incremento corre el workflow por historia, que ya está en la Base Operativa.
-6. **Event Storming por contexto, no del dominio entero.** Cada contexto tiene su propio Event Storming. El mapa de contextos es una hipótesis que se revisa al cerrar cada contexto. Después del piloto evaluamos un Event Storming de los flujos más críticos de toda la aplicación.
-7. **Primero un piloto constructivo.** Antes de construir en serio, el equipo recorre los dos workflows en un contexto, para ajustar el método con evidencia propia. El piloto cumple la función del Incremento 0 previsto en la Base Operativa.
+5. **Tres ciclos, uno dentro del otro.** El primero es el incremento: un contexto acotado, desde las historias de Pablo hasta tenerlo construido. El segundo es la iteración, que implementa un grupo de especificaciones. El tercero es la especificación, que se construye con `/implement-us`.
+6. **Event Storming por contexto, no del dominio entero.** Cada contexto tiene su propio Event Storming, que se hace historia por historia sobre un único modelo. El mapa de contextos es una hipótesis que se revisa al cerrar cada contexto. Después del piloto evaluamos un Event Storming de los flujos más críticos de toda la aplicación.
+7. **Primero un piloto constructivo.** Antes de construir en serio, el equipo recorre los tres ciclos en un contexto, para ajustar el método con evidencia propia. El piloto cumple la función del Incremento 0 previsto en la Base Operativa.
 
 ## Hipótesis de contextos acotados
 
@@ -72,7 +72,7 @@ Preguntas que se van respondiendo en el Event Storming de cada contexto:
 
 Proponemos hacer el piloto en **Destinatarios**. Es el candidato que mejor cumple los criterios: tiene reglas reales y una integración, pero depende poco del resto y su límite difícilmente cambie en el Event Storming.
 
-**Qué es:** una aplicación funcional limitada, construida con el método completo, en un ambiente de prueba y con datos ficticios.
+**Qué es:** el contexto Destinatarios con su funcionalidad completa, construido con el método completo, en un ambiente de prueba y con datos ficticios.
 
 **Qué no es:** no es un MVP ni la primera versión del producto. No reemplaza nada del sistema actual y no compromete el diseño de los demás contextos.
 
@@ -93,64 +93,101 @@ Proponemos hacer el piloto en **Destinatarios**. Es el candidato que mejor cumpl
 
 Descartamos a propósito Inscripción, por los picos de demanda; Beneficios, por el motor de reglas; y Asistencia, por la operación sin conexión. Son los contextos con más riesgo técnico.
 
-## Cómo se trabaja: dos workflows
+## Cómo se trabaja: tres ciclos
 
-El piloto recorre dos workflows, uno dentro del otro. El **workflow por contexto** ordena todo lo previo al código y termina con el contexto construido. Dentro de cada incremento corre el **workflow por historia**, una vez por cada historia.
+El piloto recorre tres ciclos, uno dentro del otro. El **workflow por contexto** (el incremento) va desde las historias de Pablo hasta el contexto construido. Dentro corre el **workflow por iteración**, una vez por cada grupo de especificaciones. Y dentro de cada iteración, el **workflow por especificación**, una vez por cada una.
+
+En este documento usamos cuatro palabras con un significado fijo:
+
+- **Historia:** siempre una historia de Pablo (HU-xx de BL-F0).
+- **Especificación:** la unidad que se construye con `/implement-us`. Es una historia de Pablo completa o una parte. Se identifica como `US-incremento.iteración.número`, el formato que usa la herramienta.
+- **Iteración:** un grupo de especificaciones que se implementan y se prueban juntas.
+- **Incremento:** el contexto acotado completo, con su línea base y su versión.
 
 ```mermaid
 flowchart TD
-  H[1. Historias del contexto<br/>HU-01, HU-30 y sus reglas] --> ES[2. Event Storming del contexto]
-  ES --> M[3. Modelo de dominio<br/>checkpoint: aprueba el equipo]
-  M --> Q[4. Maquetas<br/>checkpoint: aprueban Laura y Mariela]
-  Q --> S[5. Specs y plan de incrementos<br/>checkpoint: aprueba el equipo]
-  S --> I[6. Incrementos<br/>rebanadas verticales y mini retro]
-  I --> C[7. Cierre del contexto<br/>retro y revisión del mapa]
-  I -. cada historia .-> WH
-  subgraph WH[Workflow por historia]
-    a[Spec con pre y postcondiciones] --> b["/implement-us con 3 aprobaciones"] --> c[Controles en commit, push y CI] --> d[PR con revisión de otra persona] --> e[Merge a develop]
+  H[1. Todas las historias de Pablo del contexto] --> ES
+  subgraph PH[2. Por cada historia, ajustando las anteriores]
+    ES[Event Storming] --> M[Modelo de dominio] --> Q[Maquetas]
+    Q -. siguiente historia .-> ES
+  end
+  Q --> V[3. Validación del contexto completo<br/>checkpoint: equipo, Laura y Mariela]
+  V --> S[4. Especificaciones]
+  S --> P[5. Plan de iteraciones<br/>checkpoint: equipo]
+  P --> I[6. Iteraciones]
+  I --> C[7. Cierre del incremento]
+  I -. cada iteración .-> WI
+  subgraph WI[Workflow por iteración]
+    t[Tomar sus especificaciones] --> imp[Implementar cada una] --> pp[Probar de punta a punta] --> mr[Mini retrospectiva]
+  end
+  imp -. cada especificación .-> WE
+  subgraph WE[Workflow por especificación]
+    b["/implement-us con 3 aprobaciones"] --> c[Controles en commit, push y CI] --> d[PR con revisión de otra persona] --> e[Merge a develop]
   end
 ```
 
-### Workflow por contexto acotado
+### Workflow por contexto acotado (incremento)
 
-1. **Historias del contexto.** Se identifican las historias de BL-F0 que caen en el contexto y sus reglas. En el piloto: HU-01 y HU-30.
-2. **Event Storming del contexto.** Un taller enfocado en esas historias. Salen eventos, comandos, actores, políticas, reglas y dudas.
-3. **Modelo de dominio.** Lo propone la IA a partir del Event Storming: agregados, entidades, objetos de valor, eventos de dominio, invariantes (las RN) y contratos con otros sistemas. *Checkpoint: lo aprueba el equipo.*
-4. **Maquetas.** Las pantallas desde el punto de vista del usuario, para operar ese dominio. *Checkpoint: las aprueban Laura y Mariela.*
-5. **Specs y plan de incrementos.** Una spec por historia, con pre y postcondiciones tomadas del modelo, y el plan que divide el contexto en incrementos. *Checkpoint: lo aprueba el equipo.*
-6. **Incrementos.** Cada incremento es una rebanada vertical, de la pantalla a la persistencia, que corre el workflow por historia y cierra con una mini retrospectiva.
-7. **Cierre del contexto.** Retrospectiva del contexto y revisión del mapa de contextos con lo aprendido.
+1. **Historias de Pablo.** Se toman todas las historias del contexto, con sus reglas, y se define en qué orden recorrerlas. En el piloto: HU-01, HU-30 y HU-22.1.
+2. **Por cada historia: Event Storming, modelo de dominio y maquetas.** El taller saca eventos, comandos, actores, modelos de lectura, políticas, reglas y dudas de la historia, y los agrupa en agregados. La IA propone el modelo (agregados, entidades, objetos de valor, eventos, invariantes y contratos con otros sistemas) y las maquetas para operarlo. El modelo es **uno solo por contexto**: cada historia nueva lo completa y ajusta el modelo y las maquetas de las anteriores.
+3. **Validación del contexto completo.** Terminadas todas las historias, se revisan juntos el modelo y las maquetas finales. *Checkpoint: valida el equipo, con Laura y Mariela.*
+4. **Especificaciones.** Con todo lo validado se generan las especificaciones, con pre y postcondiciones tomadas del modelo. Cada una cubre una historia de Pablo completa o una parte, y entre todas cubren todas las reglas.
+5. **Plan de iteraciones.** Se propone recién cuando están todas las especificaciones, y las agrupa. Una iteración puede combinar especificaciones de historias distintas. *Checkpoint: el equipo aprueba las especificaciones y el plan.*
+6. **Iteraciones.** Cada una corre el workflow por iteración. La primera es la más chica posible.
+7. **Cierre del incremento.** Prueba de aceptación del contexto completo, línea base, versión etiquetada, retrospectiva y revisión del mapa de contextos con lo aprendido.
 
-### Workflow por historia
+### Workflow por iteración
 
-Es el que ya define la Base Operativa (§5.2): spec de la historia → rama → `/implement-us`, con las tres aprobaciones humanas (escenarios BDD, plan y documentación) → controles automáticos en commit, push y CI → PR con revisión de otra persona → merge a `develop`.
+1. **Tomar sus especificaciones.** Las que el plan asignó a la iteración, ya aprobadas.
+2. **Implementar cada una.** Una vuelta del workflow por especificación por cada una.
+3. **Probar de punta a punta.** Se verifica el resultado definido para la iteración, con todo integrado en `develop`.
+4. **Mini retrospectiva.** Los ajustes del método se aplican en la iteración siguiente. Con la última iteración se pasa al cierre del incremento.
+
+### Workflow por especificación
+
+Es el que ya define la Base Operativa (§5.3): especificación aprobada → rama → `/implement-us`, con las tres aprobaciones humanas (escenarios BDD, plan y documentación) → controles automáticos en commit, push y CI → PR con revisión de otra persona → merge a `develop`.
 
 ## Diseño del experimento
 
-El piloto construye el alta y la búsqueda de destinatarios con el ciclo completo de la Base Operativa, desde la historia hasta el merge con CI en verde.
+El piloto construye la funcionalidad completa del contexto Destinatarios (HU-01, HU-22.1 y HU-30) con el ciclo completo de la Base Operativa, desde la historia hasta el merge con CI en verde.
 
 ### Alcance
 
-- **Incluido:** alta de persona y de establecimiento (HU-01) con sus reglas RN005 a RN013; consulta al padrón con carga manual de contingencia (RN006), contra un padrón simulado; búsqueda de destinatarios (HU-30).
-- **Excluido:** importación masiva por CSV (HU-22.1), adjuntos, integración real con el padrón, migración de datos y puesta en producción.
+- **Incluido:** las tres historias del contexto, con sus 15 reglas. Alta de persona y de establecimiento, con adjuntos y consulta al padrón (HU-01, RN005 a RN013); búsqueda, edición, baja lógica y su reversión (HU-30, RN001 a RN004); importación masiva por CSV (HU-22.1, RN048 y RN049).
+- **Apoyo mínimo de otros contextos:** inicio de sesión con los tres roles base (HU-18, HU-20 y HU-31), listas precargadas, como tipos de documento y nacionalidades (HU-21), y registro de auditoría (HU-25). Se construye solo lo necesario para que Destinatarios funcione; el resto de esas historias queda para su contexto.
+- **Excluido:** lo que no es funcionalidad del contexto. La integración real con el padrón se reemplaza por un padrón simulado; lo que depende de otros contextos, como el filtro por beneficio (RN001), se resuelve con datos simulados. Tampoco incluye migración de datos ni puesta en producción.
 
-### Incrementos propuestos
+### Un incremento, con sus especificaciones e iteraciones
 
-El plan definitivo sale del paso 5 del workflow por contexto. Esta es la propuesta inicial: el primer incremento es el más chico posible, para calibrar el método antes de cargarlo.
+El piloto es **un solo incremento**, el Incremento 0: el contexto Destinatarios completo. Las tres historias de Pablo generan ocho especificaciones, más una técnica. Es la propuesta inicial; las definitivas salen de los pasos 4 y 5 del workflow por contexto.
 
-| Incremento | Qué construye | Para qué sirve |
+| Historia de Pablo | Especificaciones | Reglas |
 | --- | --- | --- |
-| 1 | Alta de persona con las reglas de duplicados (RN009 a RN012), sin padrón | Esqueleto que recorre todo el pipeline, de la pantalla a la persistencia |
-| 2 | Consulta al padrón con carga manual de contingencia (RN006), detrás de un adaptador | Probar una integración con test de contrato contra un padrón simulado |
-| 3 | Alta de establecimiento y las reglas restantes (RN005, RN007, RN013) | Extender el modelo sin romper lo construido |
-| 4 | Búsqueda de destinatarios (HU-30) | Cerrar el contexto con una consulta |
+| HU-01 Alta de destinatario | Registrar una persona<br>Completar los datos desde el padrón<br>Registrar un establecimiento<br>Adjuntar documentación | RN007 a RN012<br>RN006<br>RN005 y RN013<br>Sin regla propia |
+| HU-30 Gestión y búsqueda | Buscar, filtrar y ver destinatarios<br>Editar un destinatario<br>Dar de baja y deshacer la baja | RN001 a RN003<br>Sin regla propia<br>RN004 |
+| HU-22.1 Importación masiva | Importar destinatarios por CSV (la historia completa) | RN048 y RN049 |
+| Técnica | Base del proyecto y apoyo mínimo de otros contextos | HU-18, HU-20, HU-21, HU-25 y HU-31, solo lo mínimo |
 
-Cada incremento cierra con una mini retrospectiva, así el piloto entrega cuatro mediciones y no una sola al final.
+Con esas especificaciones, el plan propone tres iteraciones:
+
+| Iteración | Especificaciones | Resultado verificable al cerrar |
+| --- | --- | --- |
+| **1. Alta de personas** | US-0.1.1 Base del proyecto y apoyo mínimo<br>US-0.1.2 Registrar una persona<br>US-0.1.3 Completar los datos desde el padrón | Un asistente registra una persona, responda o no el padrón simulado, y el sistema rechaza los duplicados |
+| **2. Establecimientos y búsqueda** | US-0.2.1 Registrar un establecimiento<br>US-0.2.2 Adjuntar documentación<br>US-0.2.3 Buscar, filtrar y ver destinatarios | Se registran las dos clases de destinatario, con sus adjuntos, y se encuentran combinando filtros |
+| **3. Gestión e importación** | US-0.3.1 Editar un destinatario<br>US-0.3.2 Dar de baja y deshacer la baja<br>US-0.3.3 Importar destinatarios por CSV | Se corrige, se da de baja, se recupera y se importa un archivo completo. El contexto queda completo |
+
+RN008, todo o nada al guardar, y RN005, la clase no cambia, se vuelven a verificar en cada especificación que guarda o edita.
+
+Cada ciclo tiene su propio cierre:
+
+- **Especificación:** PR revisado por otra persona e integrado a `develop`.
+- **Iteración:** resultado verificable de punta a punta y mini retrospectiva. El piloto entrega así mediciones por especificación y tres instancias para ajustar el método antes del final.
+- **Incremento:** prueba de aceptación del contexto completo, línea base `BL-001`, paso a `main` y versión etiquetada.
 
 ### Condiciones
 
 - **Equipo:** quienes van a construir el sistema, con Pablo en el rol funcional y Laura y Mariela validando las reglas. La asignación concreta la define el equipo.
-- **Duración:** a definir con el equipo. Sugerimos una caja de tiempo fija, de dos a tres semanas, para que el resultado se pueda comparar.
+- **Duración:** a definir con el equipo. Sugerimos una caja de tiempo fija, estimada para el contexto completo, y revisarla con lo que se mida en la Iteración 1.
 - **Ambiente:** repositorio de código, CI con los controles del perfil Java (ArchUnit, JaCoCo, PMD o SpotBugs, OWASP Dependency-Check) y un ambiente de prueba. Hay que definirlos antes de arrancar.
 - **Datos:** solo ficticios. Ningún dato real entra en los prompts de la IA (Base Operativa §7).
 
@@ -158,8 +195,8 @@ Cada incremento cierra con una mini retrospectiva, así el piloto entrega cuatro
 
 | Aspecto | Qué miramos | De dónde sale |
 | --- | --- | --- |
-| Especificación | Cuántas preguntas o correcciones necesitó cada historia antes de poder construirse | Checkpoints de `/implement-us` |
-| Ciclo | Tiempo desde la historia aprobada hasta el merge | Historial del repositorio |
+| Especificación | Cuántas preguntas o correcciones necesitó cada especificación antes de poder construirse | Checkpoints de `/implement-us` |
+| Ciclo | Tiempo desde la especificación aprobada hasta el merge | Historial del repositorio |
 | Retrabajo | Cuántas veces volvió el código a una etapa anterior y por qué | Checkpoints y revisiones de PR |
 | Calidad | Hallazgos de los controles automáticos y defectos que encontró la revisión humana | CI y revisiones |
 | Cobertura de reglas | Qué reglas RN quedaron verificadas con tests | Trazabilidad de tests a RN |
@@ -168,9 +205,10 @@ Cada incremento cierra con una mini retrospectiva, así el piloto entrega cuatro
 
 ### Criterio de éxito
 
-El piloto sale bien si se **aprende** lo suficiente para ajustar el método, aunque el código no se use después. En concreto:
+El piloto sale bien si el contexto queda funcionando y validado por el equipo, y si se **aprende** lo suficiente para ajustar el método. En concreto:
 
-- Las historias del alcance llegan a merge con CI en verde y con las reglas RN005 a RN013 verificadas por tests.
+- El contexto completo funciona en el ambiente de prueba y pasa la prueba de aceptación del equipo.
+- Las especificaciones del alcance llegan a merge con CI en verde y con las 15 reglas del contexto verificadas por tests.
 - Laura y Mariela confirman que el comportamiento coincide con lo que conocen del dominio.
 - El equipo identifica los cambios concretos que necesita la Base Operativa antes de la construcción real.
 
@@ -180,10 +218,10 @@ El piloto convierte supuestos sobre el método en evidencia propia del equipo, c
 
 ### Qué gana el proyecto
 
-- **Se equivoca barato.** Los problemas del método, del perfil Java o de la coordinación aparecen en un contexto chico y no en medio de la construcción real.
+- **Se equivoca barato.** Los problemas del método, del perfil Java o de la coordinación aparecen en un solo contexto y no en medio de la construcción real.
 - **El método se ajusta con datos.** La Base Operativa pasa de propuesta a acuerdo probado.
 - **Se prueba la división en contextos.** Se ve si un contexto se puede construir con su propio modelo y contrato, que es la base para dividir el equipo después.
-- **Se calibra la capacidad.** El equipo tiene una primera referencia real de cuánto tarda una historia con este método.
+- **Se calibra la capacidad.** El equipo tiene una primera referencia real de cuánto tarda una especificación con este método.
 - **Queda infraestructura armada.** El repositorio, el CI y las plantillas sirven para la construcción real.
 
 ### Qué esperamos como devolución
@@ -208,8 +246,8 @@ flowchart LR
   end
   subgraph P[Piloto constructivo]
     P3[3. Inicio<br/>alcance y medidas] --> P4[4. Event Storming<br/>de Destinatarios]
-    P4 -- modelo de dominio --> P5[5. Maquetas<br/>Laura y Mariela]
-    P5 -- specs e incrementos --> P6[6. Retrospectiva<br/>informe del piloto]
+    P4 -- modelo y maquetas --> P5[5. Validación<br/>del contexto completo]
+    P5 -- specs e iteraciones --> P6[6. Retrospectiva<br/>informe del piloto]
   end
   D1 -- insumo --> P4
 ```
@@ -219,11 +257,11 @@ flowchart LR
 | 1. Descubrimiento del dominio | Entender el dominio en palabras de las expertas: actores, hechos, reglas, vocabulario y dudas | Laura y Mariela; Víctor conduce; Pablo observa | [Convocatoria](https://github.com/vvalotto/beneficiarios-sanmartin-docs/blob/main/01-funcional/2026-12-22_convocatoria-entrevista-descubrimiento-dominio.md) y BL-F0 | Descubrimiento del dominio validado con ellas |
 | 2. Atributos de calidad | Confirmar atributos, clasificación e impacto, y poner medidas a los escenarios | Marcelo como PO, Laura y Mariela, y quien conozca la arquitectura actual | [Propuesta por atributo](https://github.com/vvalotto/beneficiarios-sanmartin-docs/tree/main/02-atributos-calidad/propuesta) y el pedido de datos | Atributos priorizados y drivers confirmados |
 | 3. Inicio del piloto | Acordar el contexto, el equipo, la caja de tiempo y qué se mide | Equipo constructivo, Pablo | Este documento | Plan del piloto acordado |
-| 4. Event Storming de Destinatarios | Recorrer el contexto: eventos, comandos, actores, políticas, reglas y dudas | Laura, Mariela, Pablo y el equipo constructivo | HU-01, HU-30 y el descubrimiento del dominio | Insumo para el modelo de dominio |
-| 5. Revisión de maquetas | Validar que las pantallas permiten operar el dominio como se trabaja en la práctica | Laura y Mariela, con Pablo | Modelo de dominio aprobado y maquetas | Maquetas aprobadas (checkpoint) |
+| 4. Event Storming de Destinatarios | Recorrer las historias de a una: eventos, comandos, actores, modelos de lectura, políticas, reglas, agregados y dudas. Puede llevar más de una sesión | Laura, Mariela, Pablo y el equipo constructivo | HU-01, HU-30, HU-22.1 y el descubrimiento del dominio | Modelo de dominio y maquetas, ajustados con cada historia |
+| 5. Validación del modelo y las maquetas | Validar el contexto completo: que el modelo es correcto y que las pantallas permiten operar como se trabaja en la práctica | El equipo, con Laura, Mariela y Pablo | Modelo y maquetas finales, con todas las historias recorridas | Modelo y maquetas validados (checkpoint) |
 | 6. Retrospectiva del piloto | Revisar lo aprendido y decidir los ajustes | Todo el equipo | Datos de “Qué medimos” y las mini retrospectivas | Informe del piloto y Base Operativa ajustada |
 
-Los checkpoints del modelo de dominio y del plan de incrementos se aprueban por revisión en el repositorio, sin reunión, salvo que el equipo prefiera hacerlo en un encuentro.
+El checkpoint de las especificaciones y del plan de iteraciones se aprueba por revisión en el repositorio, sin reunión, salvo que el equipo prefiera hacerlo en un encuentro.
 
 La entrevista de dominio está prevista para la primera semana de enero. Las demás fechas se acuerdan con el equipo.
 
